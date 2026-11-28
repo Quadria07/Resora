@@ -122,3 +122,4 @@ Each scenario reports `net_monthly_cashflow_delta_minor` and `dscr_post`, allowi
   - Assumes unit resource prices remain constant over the payback period (captured partially by the Stress Case).
   - Does not model seasonal production swings, equipment maintenance costs, or tax depreciation.
   - Does not guarantee actual savings; projected savings depend on equipment performance and operational discipline.
+

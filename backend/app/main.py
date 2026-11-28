@@ -11,3 +11,4 @@ app = FastAPI(
 def health_check() -> dict[str, str]:
     """Liveness probe returning basic service status without sensitive metadata."""
     return {"status": "ok", "service": "resora-api"}
+

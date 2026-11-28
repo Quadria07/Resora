@@ -79,3 +79,4 @@ Resora is a **decision-support platform**. It is not an automatic loan approval 
 - **Security:** Parameterized ORM queries, strict Pydantic schema validation, no hardcoded secrets, no sensitive financial data in application logs.
 - **Performance:** Assessment calculation and API response under 500 ms locally.
 - **Usability:** End-to-end applicant submission and reviewer decision achievable in under 3 minutes during live demo.
+

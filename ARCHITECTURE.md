@@ -119,3 +119,4 @@ Prioritizing speed of integration, type safety, and clean separation of concerns
   - Each `audit_events` row computes `event_hash = SHA256(prev_hash + assessment_id + actor_id + event_type + payload_json + created_at)`.
   - An integrity check endpoint can recompute the chain and detect row-level tampering or deletion inside the sequence.
   - **Explicit Limitation:** Hash-chaining in an application-managed database does **not** guarantee absolute immutability on its own, because a privileged database administrator could rewrite the entire chain from the genesis row. True immutability would require external write-once storage (e.g., WORM object lock or external timestamping), which is outside the 24-hour MVP scope.
+

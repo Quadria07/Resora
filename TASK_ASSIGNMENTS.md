@@ -57,3 +57,4 @@ This plan structures the 24-hour MVP build across three concurrent workstreams. 
 - **Workstream A:** Working auth, role isolation, assessment persistence, decision persistence, and verifiable audit chain.
 - **Workstream B:** Verified unit-tested calculation engine (zero float currency) and documented screening model/scorecard.
 - **Workstream C:** Clean, responsive UI completing the full applicant-to-reviewer journey with zero broken routes or placeholder data presented as real.
+

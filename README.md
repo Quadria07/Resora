@@ -41,17 +41,22 @@ Resora is a **decision-support platform**. It does not automatically approve loa
 
 ---
 
-## Dataset Reference and Citation
+## Dataset Sources and References
 
-Resora uses **World Bank Enterprise Surveys indicators (via the World Bank Development Indicators v2 API)** as its verified external benchmark dataset (`BENCHMARK_CONTEXT`) to ground electrical outage prevalence, outage-related sales losses, and bank working-capital financing rates across emerging markets.
+Resora uses **World Bank Enterprise Surveys** indicators (retrieved via the World Bank Development Indicators v2 API) as its verified external benchmark dataset (`BENCHMARK_CONTEXT`) to provide country-level context on electrical outages, outage-related sales losses, and bank working-capital financing.
 
-- **Title:** World Bank Enterprise Surveys (`IC.ELC.OUTG.ZS`, `IC.FRM.OUTG.ZS`, `IC.FRM.BKWC.ZS`) via World Development Indicators
-- **Publisher:** World Bank Group ([https://www.enterprisesurveys.org/en/data](https://www.enterprisesurveys.org/en/data))
-- **Licence:** CC BY 4.0 (World Bank Open Data Terms of Use)
-- **Date Accessed:** `2026-11-28` (`lastupdated: 2026-11-11` in API metadata)
+- **Publisher:** Enterprise Surveys, World Bank Group ([https://www.enterprisesurveys.org/en/data](https://www.enterprisesurveys.org/en/data))
+- **Licence:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **Last Updated (API Metadata):** `2026-11-11` | **Date Accessed:** `2026-11-28`
+- **Indicators & Exact API Endpoints:**
+  - `IC.ELC.OUTG.ZS` (Firms experiencing electrical outages, % of firms): [API Endpoint](https://api.worldbank.org/v2/country/NGA;KEN;GHA;ZAF;EGY;IND;BRA;IDN;VNM;MEX/indicator/IC.ELC.OUTG.ZS?format=json&per_page=1000)
+  - `IC.FRM.OUTG.ZS` (Value lost due to electrical outages, % of sales for affected firms): [API Endpoint](https://api.worldbank.org/v2/country/NGA;KEN;GHA;ZAF;EGY;IND;BRA;IDN;VNM;MEX/indicator/IC.FRM.OUTG.ZS?format=json&per_page=1000)
+  - `IC.FRM.BKWC.ZS` (Firms using banks to finance working capital, % of firms): [API Endpoint](https://api.worldbank.org/v2/country/NGA;KEN;GHA;ZAF;EGY;IND;BRA;IDN;VNM;MEX/indicator/IC.FRM.BKWC.ZS?format=json&per_page=1000)
 - **Repository Files:** [ml/fetch_wbes_benchmarks.py](ml/fetch_wbes_benchmarks.py) and [ml/data/wbes_benchmarks.csv](ml/data/wbes_benchmarks.csv) (`93` non-null observations across 10 economies, `2006` to `2025`)
 
-These country-level indicators provide macro operational context only and are never used as firm-level loan default training data. Full audit details and rejected candidates are documented in [DATASET_RESEARCH.md](DATASET_RESEARCH.md).
+**Attribution:** *World Bank Enterprise Surveys (`IC.ELC.OUTG.ZS`, `IC.FRM.OUTG.ZS`, `IC.FRM.BKWC.ZS`), World Bank Group (`https://www.enterprisesurveys.org/en/data`), accessed `2026-11-28`, CC BY 4.0.*
+
+**Data Boundary:** These indicators represent country-level aggregates (`BENCHMARK_CONTEXT`) and are kept strictly separate from individual MSME financial inputs (`USER_PROVIDED`), equipment quotes (`EQUIPMENT_QUOTE`), and deterministic engine outputs (`PROJECTED`). They are not used to train a firm-level loan-default ML model. Full details are in [DATA_SOURCES.md](DATA_SOURCES.md) and [DATASET_RESEARCH.md](DATASET_RESEARCH.md).
 
 ---
 

@@ -37,6 +37,9 @@ ml/data/*.parquet
 ml/artifacts/*.pkl
 ml/artifacts/*.joblib
 
+# Internal hackathon strategy and local reference notes
+Docs/
+
 # OS & IDE
 .DS_Store
 Thumbs.db
