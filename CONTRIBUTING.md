@@ -60,14 +60,3 @@ npm run dev
 - Never commit large raw CSVs inside `ml/data/` if they are restricted or unnecessary; keep `ml/data/` ignored except for small, verified sample/config files.
 - Ensure all new API inputs use strict Pydantic validation.
 
----
-
-## 6. Team Lead Message Template (Copy & Send to Teammates)
-
-> Team, our `Resora` repository foundation is ready. To keep `main` working for everyone during the sprint:
-> 1. Never commit or push directly to `main`.
-> 2. Create your own branch (`feat/backend`, `feat/resource-engine`, `feat/ml`, or `feat/frontend`) from `main`.
-> 3. Commit small, working changes often using prefixes like `feat:`, `fix:`, `test:`, `docs:`.
-> 4. Before opening a PR into `main`, pull `main` into your branch, resolve any conflicts locally, and run your tests.
-> 5. Check `TASK_ASSIGNMENTS.md` for our Hour-1 setup, API contract freeze at Hour 2, and integration checkpoints at Hour 8 and Hour 16. Let us confirm who is taking Workstream A, B, and C before we branch.
-
