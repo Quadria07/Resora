@@ -2,7 +2,7 @@
 
 This document defines the defensible AI/ML and analytical strategy for Resora. It avoids unsubstantiated causal claims and ensures every model output can be explained to financing reviewers and hackathon judges.
 
-> **Current Verification Status:** Automated checks confirmed that the downloaded World Bank Enterprise Surveys dataset (`ml/data/wbes_benchmarks.csv`) is country-level benchmark context only, while UCI ID 572 timed out (`WinError 10060`) and Kaggle SME datasets require authenticated download. Accordingly, the **deterministic Financial Readiness & Stress Scorecard (Section 3)** is the active MVP baseline unless a firm-level dataset is downloaded and verified during the Hour-1 gate.
+> **Dataset Note:** The downloaded World Bank Enterprise Surveys dataset (`ml/data/wbes_benchmarks.csv`) provides country-level benchmark context only. Because UCI ID 572 timed out (`WinError 10060`) during setup and Kaggle datasets require authenticated download, the **deterministic Financial Readiness & Stress Scorecard (Section 3)** is the active MVP baseline unless a firm-level dataset is verified during initial data setup.
 
 ## 1. Design Principles
 

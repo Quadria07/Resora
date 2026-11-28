@@ -44,7 +44,7 @@ Resora selects and uses **World Bank Enterprise Surveys indicators accessed via 
   - Filtered out `null` country-year entries returned by the World Bank API (`660` raw API rows per indicator filtered to `30`, `30`, and `33` non-null rows respectively, `93` rows total).
   - Rounded `value` to 4 decimal places and sorted by `indicator_id`, `country_iso3`, and descending `year`.
 
-### Epistemic Boundary (What This Dataset Does NOT Do)
+### Scope and Usage Limits
 
 - These indicators are **country-year aggregates**, not firm-level loan default records.
 - Resora does **not** use this dataset to train a Probability of Default (PD) or firm-level bankruptcy classifier, and does **not** join country percentages onto individual MSME rows as predictive borrower features.
