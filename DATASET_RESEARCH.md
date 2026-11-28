@@ -59,6 +59,9 @@ Resora selects and uses **World Bank Enterprise Surveys indicators accessed via 
 | **Financial Distress Prediction** | Kaggle / GitHub CSV mirror | Partially inspected (`86` cols: `Company`, `Time`, `x1`..`x83`, `Financial Distress`) | Features `x1`..`x83` are anonymized with no semantic labels, preventing transparent mapping to MSME financial inputs. |
 | **UCI Taiwanese Bankruptcy Prediction** | UCI ID 572 | Network timeout (`WinError 10060`) during `ucimlrepo` and zip checks | Not downloadable/verified in the current environment; cannot be claimed as used unless successfully fetched and profiled. |
 | **World Bank Enterprise Surveys Microdata** | `enterprisesurveys.org` | Access policy verified | Requires manual registration and 1 to 2 business days approval for `.dta` files; impractical for the 24-hour window. |
+| **World Bank Global Findex** | `worldbank.org/en/publication/globalfindex` (`FX.OWN.TOTL.ZS`) | Verified via WDI API metadata (`200 OK`) | Measures individual adults (15+) financial inclusion, not MSME business operations or resource efficiency. |
+| **IMF Data (FAS)** | `data.imf.org` | Verified portal redirect (`302` to `/en`); no firm-level resource variables | Macro country-level supply-side aggregates (branches/ATMs/accounts); lacks energy, fuel, or waste indicators. |
+| **Kaggle Finance Datasets** | `kaggle.com/datasets?tags=11108-Finance` | Checked tag; requires authenticated download | No verified dataset combines MSME financials, credit labels, and resource-efficiency variables (previously audited ESG set is synthetic large-cap data). |
 | **Kaggle SME Financial Decision Dataset** | Kaggle | Requires authenticated Kaggle session (raw CSV not downloaded) | Unverified raw schema; not claimed as used. |
 
 ---
