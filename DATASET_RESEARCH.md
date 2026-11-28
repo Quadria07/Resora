@@ -6,11 +6,11 @@ This document records the dataset audit for Resora, including inspection of orga
 
 ## 1. Inspection of Organiser-Provided Datasets
 
-Inspection of the hackathon workspace (`Apexion Labs/`) confirmed:
+Inspection of the hackathon organiser-provided track packages confirmed:
 
 - `Education Track/` and `Health Track/` contain pre-packaged CSV files.
 - **No `Finance Track/` dataset folder was provided** by the organisers locally.
-- As documented in `Docs/SECOND_STAGE_CRITICAL_AUDIT.md`, the Health Track CSVs are explicitly synthetic and contain zero supply, procurement, or waste columns, while the Education Track CSVs are macro-level tables ending in 2019 to 2021 (with Nigeria absent from `out_of_school_children.csv`).
+- The Health Track CSVs are explicitly synthetic and contain zero supply, procurement, or waste columns, while the Education Track CSVs are macro-level tables ending in 2019 to 2021 (with Nigeria absent from `out_of_school_children.csv`).
 - **Decision:** Neither the Health nor Education organiser CSVs are suitable for Resora's Finance-track MSME resource-efficiency assessment.
 
 ---

@@ -88,8 +88,7 @@ Resora/
 ├── frontend/                 # Next.js TypeScript web application
 │   ├── src/
 │   └── package.json
-├── ml/                       # Dataset profiling & training scripts (data/ gitignored)
-├── Docs/                     # Hackathon strategy and audit reference docs
+├── ml/                       # Dataset profiling & training scripts (data/ gitignored except wbes_benchmarks.csv)
 ├── ARCHITECTURE.md
 ├── CONTRIBUTING.md
 ├── DATASET_RESEARCH.md
