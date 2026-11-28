@@ -1,0 +1,94 @@
+country_iso3,country_name,year,indicator_id,indicator_name,value,last_updated
+BRA,Brazil,2025,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),59.6399,2026-11-11
+BRA,Brazil,2009,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),45.7559,2026-11-11
+EGY,"Egypt, Arab Rep.",2025,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),35.6273,2026-11-11
+EGY,"Egypt, Arab Rep.",2020,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),28.2028,2026-11-11
+EGY,"Egypt, Arab Rep.",2016,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),37.9839,2026-11-11
+EGY,"Egypt, Arab Rep.",2013,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),80.9135,2026-11-11
+GHA,Ghana,2023,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),73.7632,2026-11-11
+GHA,Ghana,2013,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),89.0988,2026-11-11
+GHA,Ghana,2007,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),98.4318,2026-11-11
+IDN,Indonesia,2023,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),12.6991,2026-11-11
+IDN,Indonesia,2015,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),22.4867,2026-11-11
+IDN,Indonesia,2009,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),45.1,2026-11-11
+IND,India,2025,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),15.3749,2026-11-11
+IND,India,2022,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),19.9065,2026-11-11
+IND,India,2014,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),55.4077,2026-11-11
+KEN,Kenya,2025,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),74.6101,2026-11-11
+KEN,Kenya,2018,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),82.8378,2026-11-11
+KEN,Kenya,2013,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),89.3944,2026-11-11
+KEN,Kenya,2007,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),84.2465,2026-11-11
+MEX,Mexico,2023,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),28.4431,2026-11-11
+MEX,Mexico,2010,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),45.0628,2026-11-11
+MEX,Mexico,2006,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),32.3639,2026-11-11
+NGA,Nigeria,2025,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),82.492,2026-11-11
+NGA,Nigeria,2014,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),77.6153,2026-11-11
+NGA,Nigeria,2007,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),95.6301,2026-11-11
+VNM,Viet Nam,2023,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),43.014,2026-11-11
+VNM,Viet Nam,2015,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),26.3046,2026-11-11
+VNM,Viet Nam,2009,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),49.475,2026-11-11
+ZAF,South Africa,2020,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),92.0237,2026-11-11
+ZAF,South Africa,2007,IC.ELC.OUTG.ZS,Firms experiencing electrical outages (% of firms),44.8896,2026-11-11
+BRA,Brazil,2025,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),38.9574,2026-11-11
+BRA,Brazil,2009,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),52.338,2026-11-11
+EGY,"Egypt, Arab Rep.",2025,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),5.8306,2026-11-11
+EGY,"Egypt, Arab Rep.",2020,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),4.8172,2026-11-11
+EGY,"Egypt, Arab Rep.",2016,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),2.3959,2026-11-11
+EGY,"Egypt, Arab Rep.",2013,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),6.3252,2026-11-11
+EGY,"Egypt, Arab Rep.",2008,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),7.5,2026-11-11
+EGY,"Egypt, Arab Rep.",2007,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),9.8,2026-11-11
+GHA,Ghana,2023,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),26.0467,2026-11-11
+GHA,Ghana,2013,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),25.253,2026-11-11
+GHA,Ghana,2007,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),21.4314,2026-11-11
+IDN,Indonesia,2023,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),23.4923,2026-11-11
+IDN,Indonesia,2015,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),31.9547,2026-11-11
+IDN,Indonesia,2009,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),13.8301,2026-11-11
+IND,India,2025,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),14.0572,2026-11-11
+IND,India,2022,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),33.8542,2026-11-11
+IND,India,2014,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),36.3801,2026-11-11
+IND,India,2006,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),36.4,2026-11-11
+KEN,Kenya,2025,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),40.8091,2026-11-11
+KEN,Kenya,2018,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),36.164,2026-11-11
+KEN,Kenya,2013,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),41.1126,2026-11-11
+KEN,Kenya,2007,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),25.9962,2026-11-11
+MEX,Mexico,2023,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),44.8903,2026-11-11
+MEX,Mexico,2010,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),26.9128,2026-11-11
+MEX,Mexico,2006,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),5.9349,2026-11-11
+NGA,Nigeria,2025,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),8.4019,2026-11-11
+NGA,Nigeria,2014,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),16.8716,2026-11-11
+NGA,Nigeria,2007,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),4.3185,2026-11-11
+VNM,Viet Nam,2023,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),38.7363,2026-11-11
+VNM,Viet Nam,2015,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),32.2992,2026-11-11
+VNM,Viet Nam,2009,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),46.9996,2026-11-11
+ZAF,South Africa,2020,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),9.9041,2026-11-11
+ZAF,South Africa,2007,IC.FRM.BKWC.ZS,Firms using banks to finance working capital (% of firms),21.1049,2026-11-11
+BRA,Brazil,2025,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+BRA,Brazil,2009,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+EGY,"Egypt, Arab Rep.",2025,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+EGY,"Egypt, Arab Rep.",2020,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+EGY,"Egypt, Arab Rep.",2016,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+EGY,"Egypt, Arab Rep.",2013,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),1.0,2026-11-11
+GHA,Ghana,2023,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+GHA,Ghana,2013,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),10.0,2026-11-11
+GHA,Ghana,2007,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),4.0,2026-11-11
+IDN,Indonesia,2023,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+IDN,Indonesia,2015,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+IDN,Indonesia,2009,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+IND,India,2025,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+IND,India,2022,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+IND,India,2014,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+KEN,Kenya,2025,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+KEN,Kenya,2018,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),1.0,2026-11-11
+KEN,Kenya,2013,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),2.0,2026-11-11
+KEN,Kenya,2007,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),2.0,2026-11-11
+MEX,Mexico,2023,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+MEX,Mexico,2010,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+MEX,Mexico,2006,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+NGA,Nigeria,2025,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+NGA,Nigeria,2014,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),3.0,2026-11-11
+NGA,Nigeria,2007,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),5.0,2026-11-11
+VNM,Viet Nam,2023,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+VNM,Viet Nam,2015,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+VNM,Viet Nam,2009,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+ZAF,South Africa,2020,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11
+ZAF,South Africa,2007,IC.FRM.OUTG.ZS,Value lost due to electrical outages (% of sales for affected firms),0.0,2026-11-11

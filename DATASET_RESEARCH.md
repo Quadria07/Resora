@@ -1,89 +1,73 @@
-# Dataset Research and Validation
+# Dataset Research, Selection, and Citation
 
-This document records the datasets evaluated for Resora, what was directly verified during workspace and network checks, and the practical data strategy for the 24-hour hackathon build.
-
-## 1. Summary of Verified Findings
-
-No single public, immediately downloadable dataset combines **MSME firm-level financial statements**, **credit/distress labels**, and **resource-efficiency (energy, fuel, water, material) consumption** in one table. Attempting to merge country-level macro indicators onto firm-level credit rows as predictive borrower features would introduce an ecological fallacy and is explicitly rejected.
-
-Instead, Resora separates the data layer by analytical purpose:
-
-1. **Country/Sector Context Benchmarks (Verified Live API):** World Bank Enterprise Surveys (WBES) indicators via the World Bank Open Data v2 REST API provide real emerging-market firm context (e.g., percentage of firms experiencing electrical outages).
-2. **Firm-Level Financial Distress Baseline (Candidate for Hour-1 ML Training):** Publicly available financial distress or bankruptcy datasets with binary distress/bankruptcy labels, paired with a deterministic, transparent fallback scorecard if a specific download is blocked or imbalanced.
-3. **Resource-Efficiency & Cashflow Math (Deterministic Engine):** User-entered business consumption, tariff/unit costs, and equipment upgrade quotes, validated against realistic unit bounds rather than fabricated ML predictions.
+This document records the dataset audit for Resora, including inspection of organiser-provided files, evaluation of external candidates, and the formal citation for the dataset actually downloaded and used in the repository.
 
 ---
 
-## 2. Candidate Datasets Evaluated
+## 1. Inspection of Organiser-Provided Datasets
 
-### 2.1 World Bank Open Data API (Enterprise Surveys Indicators)
+Inspection of the hackathon workspace (`Apexion Labs/`) confirmed:
 
-- **Exact Dataset / Indicator:** World Bank Development Indicators / Enterprise Surveys (`IC.ELC.OUTG.ZS`: "Firms experiencing electrical outages (% of firms)", plus related outage duration/loss indicators).
-- **Source:** `https://api.worldbank.org/v2/country/{ISO3}/indicator/IC.ELC.OUTG.ZS?format=json`
-- **Licence:** World Bank Open Data Terms of Use (CC BY 4.0 for WDI indicators).
-- **Verification Status:** **Directly Verified via live HTTP GET.**
-  - Querying `NGA` (Nigeria) returned HTTP 200 JSON with `lastupdated: "2026-11-11"`, `total: 66`, and a 2025 value of `82.49201202` (% of firms experiencing electrical outages).
-- **File Format:** JSON / XML / CSV via REST API, no registration required.
-- **Granularity & Limitations:** Country-year aggregates only. Cannot be joined row-for-row with individual MSME loan applications as a borrower-level feature.
-- **Role in Resora:** Provides verifiable macro/sector context in the UI and pitch (e.g., demonstrating why backup diesel/energy efficiency is a real operational cost driver for emerging-market firms).
-
-### 2.2 World Bank Enterprise Surveys (WBES) Firm-Level Microdata
-
-- **Exact Dataset:** World Bank Enterprise Surveys Microdata (`enterprisesurveys.org`).
-- **Source:** `https://www.enterprisesurveys.org/`
-- **Licence:** World Bank Microdata Data Access Protocol (requires registration and confidentiality agreement; approval typically takes 1 to 2 business days).
-- **Verification Status:** **Access constraint verified via official portal documentation.**
-- **File Format:** Stata (`.dta`) per country/year.
-- **Variables:** Covers small, medium, and large enterprises; includes infrastructure/power variables (outage frequency, generator ownership/usage, fuel/electricity costs) and access to finance constraints.
-- **Limitations:** Registration approval delay (1 to 2 business days) and `.dta` cleaning overhead make raw WBES microdata impractical as a blocking dependency inside a 24-hour hackathon window.
-
-### 2.3 UCI Statlog (German Credit Data)
-
-- **Exact Dataset:** Statlog (German Credit Data), UCI Machine Learning Repository ID 144.
-- **Source:** `https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data` (CSV mirror inspected from `https://raw.githubusercontent.com/selva86/datasets/master/GermanCredit.csv`).
-- **Licence:** CC BY 4.0 (UCI repository).
-- **Verification Status:** **Directly downloaded and inspected.**
-- **File Format:** CSV (`GermanCredit.csv`).
-- **Records:** `1,000` rows (excluding header).
-- **Actual Columns (21):** `status`, `duration`, `credit_history`, `purpose`, `amount`, `savings`, `employment_duration`, `installment_rate`, `personal_status_sex`, `other_debtors`, `present_residence`, `property`, `age`, `other_installment_plans`, `housing`, `number_credits`, `job`, `people_liable`, `telephone`, `foreign_worker`, `credit_risk`.
-- **Target Variable:** `credit_risk` (binary).
-- **MSME & Resource Relevance:** **Low.** This dataset represents 1994 German personal/consumer loans (fields include `personal_status_sex`, `age`, `telephone`, `foreign_worker`), not MSME operating financials or resource consumption.
-- **Verdict:** **Rejected** for Resora's primary ML model.
-
-### 2.4 Financial Distress Prediction Dataset (GitHub Mirror / Kaggle `shehmansani/financial-distress-prediction`)
-
-- **Exact Dataset:** Financial Distress Prediction (`Financial Distress.csv`).
-- **Source:** `https://www.kaggle.com/datasets/shehmansani/financial-distress-prediction` (partial CSV inspected from GitHub mirror).
-- **Verification Status:** **Partially inspected.** The GitHub mirror download closed after 25 rows; schema was directly observed.
-- **Actual Columns (86):** `Company`, `Time`, `x1` through `x83`, `Financial Distress`.
-- **MSME & Resource Relevance:** **Low to Moderate (Explainability Trap).** Features `x1` to `x83` are anonymized numerical codes with no semantic labels in the CSV header. You cannot map user-entered revenue, operating expenses, electricity cost, or debt obligations onto anonymized `x1..x83` columns without guessing.
-- **Verdict:** **Rejected** as a user-facing scoring model because inputs cannot be transparently mapped to MSME financial statements.
-
-### 2.5 Taiwanese Bankruptcy Prediction (UCI ID 572)
-
-- **Exact Dataset:** Taiwanese Bankruptcy Prediction, UCI Machine Learning Repository ID 572.
-- **Source:** `https://archive.ics.uci.edu/dataset/572/taiwanese+bankruptcy+prediction`
-- **Licence:** CC BY 4.0.
-- **Verification Status:** **Metadata verified via UCI/literature search; direct static zip download failed archive extraction during automated check** (likely HTML redirect or rate limit; installable via `ucimlrepo` Python package or manual browser download).
-- **Reported Dimensions:** `6,819` instances, `96` attributes (95 named financial ratio features + 1 binary target `Bankrupt?`), highly imbalanced (`6,599` non-bankrupt vs `220` bankrupt, ~3.2%).
-- **MSME & Resource Relevance:** Contains named accounting ratios (e.g., debt ratio, operating profit rate, cash flow to liability), though it represents Taiwanese corporate filings rather than emerging-market MSMEs, and contains no energy/waste variables.
-- **Verdict:** **Viable Benchmark Dataset** if downloaded cleanly in Hour 1 via `ucimlrepo` (`fetch_ucirepo(id=572)`), provided the UI clearly labels the model as trained on corporate financial-ratio data and pairs it with deterministic MSME cashflow math.
-
-### 2.6 Kaggle SME Financial Decision - Risk Prediction Dataset
-
-- **Exact Dataset:** SME Financial Decision - Risk Prediction Dataset.
-- **Source:** Kaggle (requires authenticated Kaggle session or `kaggle` CLI API token).
-- **Verification Status:** **Unverified raw schema** (Kaggle requires authentication; search summary reports ~15,000 rows, 33 columns, binary `Financial_Distress` target, firmographics, liquidity stability, financial literacy, digital finance adoption).
-- **Timeframe Feasibility:** Requires a team member with a Kaggle account to download and profile within the first 45 minutes of the hackathon. If unavailable or if features do not match Resora's intake form, fall back immediately to UCI ID 572 or the deterministic financial scorecard.
+- `Education Track/` and `Health Track/` contain pre-packaged CSV files.
+- **No `Finance Track/` dataset folder was provided** by the organisers locally.
+- As documented in `Docs/SECOND_STAGE_CRITICAL_AUDIT.md`, the Health Track CSVs are explicitly synthetic and contain zero supply, procurement, or waste columns, while the Education Track CSVs are macro-level tables ending in 2019 to 2021 (with Nigeria absent from `out_of_school_children.csv`).
+- **Decision:** Neither the Health nor Education organiser CSVs are suitable for Resora's Finance-track MSME resource-efficiency assessment.
 
 ---
 
-## 3. Recommended Data Strategy for the 24-Hour MVP
+## 2. Selected and Verified Dataset (Actually Downloaded and Used)
 
-1. **Hour-1 Gate (Max 45 minutes):**
-   - Test `ucimlrepo` (`id=572`, Taiwanese Bankruptcy Prediction) and optionally download Kaggle's *SME Financial Decision - Risk Prediction Dataset* locally into `ml/data/` (gitignored).
-   - Inspect actual column names, null counts, and class balance before writing model training code.
-2. **Strict Separation of Data Layers:**
-   - **Layer A (User-Provided + Deterministic Math):** MSME financial profile, monthly resource spend, upgrade CapEx, and DSCR calculation. Zero fabricated ML needed here.
-   - **Layer B (Financial Risk / Distress Baseline):** Trained on verified named financial ratios (UCI 572 or Kaggle SME dataset if verified in Hour 1). If neither dataset maps cleanly to the intake fields within 45 minutes, use a **transparent, weighted financial-health scorecard** (DSCR, operating margin, debt-to-revenue, liquidity buffer) with explicit configurable demonstration thresholds.
-   - **Layer C (External Benchmark Context):** Live or cached World Bank API (`IC.ELC.OUTG.ZS`) country outage statistics displayed strictly as macro context, never fed into firm-level ML inference.
+Resora selects and uses **World Bank Enterprise Surveys indicators accessed via the World Bank Development Indicators (WDI) v2 API** as its verified external benchmark dataset.
+
+### Formal Dataset Reference
+
+- **Dataset Title:** World Bank Enterprise Surveys (via World Bank Development Indicators API: `IC.ELC.OUTG.ZS`, `IC.FRM.OUTG.ZS`, `IC.FRM.BKWC.ZS`)
+- **Author / Publishing Organisation:** Enterprise Surveys, World Bank Group (published via World Development Indicators)
+- **Publication / Last Updated Date:** `2026-11-11` (API metadata `lastupdated` field; series spans `2006` to `2025`)
+- **Original Source URL:** [https://www.enterprisesurveys.org/en/data](https://www.enterprisesurveys.org/en/data)
+- **API Endpoint:** [https://api.worldbank.org/v2/](https://api.worldbank.org/v2/)
+- **Persistent Identifiers:**
+  - `IC.ELC.OUTG.ZS` (Firms experiencing electrical outages, % of firms)
+  - `IC.FRM.OUTG.ZS` (Value lost due to electrical outages, % of sales for affected firms)
+  - `IC.FRM.BKWC.ZS` (Firms using banks to finance working capital, % of firms)
+- **Licence and Usage Conditions:** Creative Commons Attribution 4.0 International (CC BY 4.0), per World Bank Open Data Terms of Use. Attribution to World Bank Enterprise Surveys is required.
+- **Date Accessed:** `2026-11-28`
+- **Actual Files in Repository:**
+  - Fetch script: `ml/fetch_wbes_benchmarks.py`
+  - Extracted dataset: `ml/data/wbes_benchmarks.csv` (`93` non-null country-year observations across `10` economies: `BRA`, `EGY`, `GHA`, `IDN`, `IND`, `KEN`, `MEX`, `NGA`, `VNM`, `ZAF`, covering `2006` to `2025`)
+- **Variables Used:**
+  - `country_iso3`, `country_name`, `year`, `indicator_id`, `indicator_name`, `value`, `last_updated`
+- **How It Contributes to Resora:**
+  - Provides verifiable country-level context (`BENCHMARK_CONTEXT`) on power outage prevalence, sales losses from outages, and bank working-capital financing rates.
+  - Grounds the problem statement and reviewer context panel without fabricating firm-level observations.
+- **Preprocessing and Transformations:**
+  - Filtered out `null` country-year entries returned by the World Bank API (`660` raw API rows per indicator filtered to `30`, `30`, and `33` non-null rows respectively, `93` rows total).
+  - Rounded `value` to 4 decimal places and sorted by `indicator_id`, `country_iso3`, and descending `year`.
+
+### Epistemic Boundary (What This Dataset Does NOT Do)
+
+- These indicators are **country-year aggregates**, not firm-level loan default records.
+- Resora does **not** use this dataset to train a Probability of Default (PD) or firm-level bankruptcy classifier, and does **not** join country percentages onto individual MSME rows as predictive borrower features.
+
+---
+
+## 3. Other External Candidates Audited (Not Used in Repository)
+
+| Candidate Dataset | Source | Verification Result | Reason Not Selected |
+|---|---|---|---|
+| **UCI Statlog (German Credit Data)** | UCI ID 144 / GitHub CSV mirror | Downloaded & inspected (`1,000` rows, `21` cols, target `credit_risk`) | Models 1994 German personal consumer loans (`age`, `telephone`, `foreign_worker`), not MSME operations or resource efficiency. |
+| **Financial Distress Prediction** | Kaggle / GitHub CSV mirror | Partially inspected (`86` cols: `Company`, `Time`, `x1`..`x83`, `Financial Distress`) | Features `x1`..`x83` are anonymized with no semantic labels, preventing transparent mapping to MSME financial inputs. |
+| **UCI Taiwanese Bankruptcy Prediction** | UCI ID 572 | Network timeout (`WinError 10060`) during `ucimlrepo` and zip checks | Not downloadable/verified in the current environment; cannot be claimed as used unless successfully fetched and profiled. |
+| **World Bank Enterprise Surveys Microdata** | `enterprisesurveys.org` | Access policy verified | Requires manual registration and 1 to 2 business days approval for `.dta` files; impractical for the 24-hour window. |
+| **Kaggle SME Financial Decision Dataset** | Kaggle | Requires authenticated Kaggle session (raw CSV not downloaded) | Unverified raw schema; not claimed as used. |
+
+---
+
+## 4. Data Provenance Separation in Resora
+
+Resora strictly separates four data categories in both documentation and UI labels:
+
+1. **Benchmark Data (`BENCHMARK_CONTEXT`):** Verified World Bank Enterprise Surveys / WDI indicators (`ml/data/wbes_benchmarks.csv`).
+2. **User-Provided Inputs (`USER_PROVIDED`):** MSME baseline revenue, operating expenses, existing debt, and resource consumption entered by the applicant.
+3. **Equipment / Vendor Quotes (`EQUIPMENT_QUOTE`):** Proposed upgrade CapEx, efficiency gain %, and financing terms.
+4. **Projected / Scorecard Outputs (`PROJECTED`):** Deterministic savings, DSCR, payback, stress-test scenarios, and transparent rules-based financial readiness score.

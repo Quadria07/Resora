@@ -36,8 +36,22 @@ Resora is a **decision-support platform**. It does not automatically approve loa
 - Multi-step MSME business and resource assessment wizard.
 - Deterministic Resource-Efficiency Engine using integer minor currency units (no floating-point currency math).
 - Conservative, Base, and Stress scenario sensitivity analysis.
-- Financial-distress screening module (ML model or transparent rules-based scorecard fallback, pending Hour-1 dataset gate).
+- Transparent Financial Readiness & Stress Scorecard (plus optional ML screening only if a firm-level dataset is verified during development; see [MODEL_PLAN.md](MODEL_PLAN.md)).
 - Reviewer queue, decision recording (`Needs Info`, `Recommended`, `Declined`), and hash-chained audit trail.
+
+---
+
+## Dataset Reference and Citation
+
+Resora uses **World Bank Enterprise Surveys indicators (via the World Bank Development Indicators v2 API)** as its verified external benchmark dataset (`BENCHMARK_CONTEXT`) to ground electrical outage prevalence, outage-related sales losses, and bank working-capital financing rates across emerging markets.
+
+- **Title:** World Bank Enterprise Surveys (`IC.ELC.OUTG.ZS`, `IC.FRM.OUTG.ZS`, `IC.FRM.BKWC.ZS`) via World Development Indicators
+- **Publisher:** World Bank Group ([https://www.enterprisesurveys.org/en/data](https://www.enterprisesurveys.org/en/data))
+- **Licence:** CC BY 4.0 (World Bank Open Data Terms of Use)
+- **Date Accessed:** `2026-11-28` (`lastupdated: 2026-11-11` in API metadata)
+- **Repository Files:** [ml/fetch_wbes_benchmarks.py](ml/fetch_wbes_benchmarks.py) and [ml/data/wbes_benchmarks.csv](ml/data/wbes_benchmarks.csv) (`93` non-null observations across 10 economies, `2006` to `2025`)
+
+These country-level indicators provide macro operational context only and are never used as firm-level loan default training data. Full audit details and rejected candidates are documented in [DATASET_RESEARCH.md](DATASET_RESEARCH.md).
 
 ---
 
@@ -116,3 +130,4 @@ npm run dev
 ## Development Workflow and Contribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit conventions, pull request rules, and security hygiene, and [TASK_ASSIGNMENTS.md](TASK_ASSIGNMENTS.md) for the 3-developer workstream breakdown.
+

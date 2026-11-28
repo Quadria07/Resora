@@ -30,6 +30,7 @@ npm-debug.log*
 
 # Large or restricted raw datasets
 ml/data/*.csv
+!ml/data/wbes_benchmarks.csv
 ml/data/*.zip
 ml/data/*.dta
 ml/data/*.parquet
@@ -41,3 +42,4 @@ ml/artifacts/*.joblib
 Thumbs.db
 .vscode/
 .idea/
+
