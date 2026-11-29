@@ -150,14 +150,24 @@ def test_end_to_end_applicant_reviewer_and_rbac(client: TestClient) -> None:
     assert bench["indicator_id"] == "IC.ELC.OUTG.ZS"
     assert bench["provenance"] == "BENCHMARK_CONTEXT"
 
-    # Country benchmarks endpoint (all 3 indicators + missing country handling)
+    # Country benchmarks endpoint (all 3 indicators + missing country + non-zero outage loss filter)
     all_nga = client.get(
         "/api/v1/benchmarks/countries/NGA",
         headers={"Authorization": f"Bearer {reviewer_token}"},
     )
     assert all_nga.status_code == 200
+    nga_inds = {i["indicator_id"]: i for i in all_nga.json()["indicators"]}
     assert all_nga.json()["available"] is True
-    assert len(all_nga.json()["indicators"]) == 3
+    assert len(nga_inds) == 3
+    assert float(nga_inds["IC.FRM.OUTG.ZS"]["value"]) > 0
+    assert nga_inds["IC.FRM.OUTG.ZS"]["year"] == 2014
+
+    zaf = client.get(
+        "/api/v1/benchmarks/countries/ZAF",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert zaf.status_code == 200
+    assert "IC.FRM.OUTG.ZS" not in {i["indicator_id"] for i in zaf.json()["indicators"]}
 
     missing_country = client.get(
         "/api/v1/benchmarks/countries/ZZZ",

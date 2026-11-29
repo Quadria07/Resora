@@ -9,11 +9,12 @@ import Logo from './Logo'
 const ROLE_LABELS = { applicant: 'MSME Applicant', reviewer: 'Financing Reviewer', admin: 'Administrator' }
 
 const NAV = [
-  ['/app', 'Dashboard', LayoutDashboard, true],
-  ['/app/assessment', 'Business assessment', ClipboardList],
-  ['/app/risk', 'Risk analysis', Activity],
-  ['/app/simulator', 'Savings simulator', Leaf],
-  ['/app/dscr', 'DSCR calculator', Calculator],
+  ['/app', 'Dashboard', LayoutDashboard, true, ['applicant']],
+  ['/app', 'Review queue', LayoutDashboard, true, ['reviewer', 'admin']],
+  ['/app/assessment', 'Business assessment', ClipboardList, false, ['applicant']],
+  ['/app/risk', 'Risk & context', Activity],
+  ['/app/simulator', 'Savings simulator', Leaf, false, ['applicant']],
+  ['/app/dscr', 'DSCR analysis', Calculator],
   ['/app/readiness', 'Financing readiness', BadgeCheck],
   ['/app/audit', 'Audit logs', ScrollText, false, ['reviewer', 'admin']],
 ]

@@ -9,14 +9,17 @@ import { Badge, Card, CountUp, Disclaimer, Page, PageHeader, fadeUp, levelTone, 
 const DOT = { Good: 'bg-emerald-500', Moderate: 'bg-amber-500', High: 'bg-red-500' }
 
 export default function Risk() {
-  const { assessment: a, benchmarks, mlInsights } = useApp()
+  const { user, assessment: a, benchmarks, mlInsights } = useApp()
+  const isReviewer = user?.role === 'reviewer' || user?.role === 'admin'
   if (!a) {
     return (
       <Page>
-        <PageHeader title="Financial readiness &amp; risk analysis" subtitle="Submit an assessment first to view your readiness scorecard." />
+        <PageHeader title="Financial readiness &amp; risk analysis" subtitle="Select or submit an assessment first to view its readiness scorecard." />
         <Card className="p-8 text-center">
           <p className="text-sm text-slate-600">No active assessment selected.</p>
-          <Link to="/app/assessment" className="btn btn-primary mt-4 inline-flex">Create assessment</Link>
+          <Link to={isReviewer ? '/app' : '/app/assessment'} className="btn btn-primary mt-4 inline-flex">
+            {isReviewer ? 'Back to review queue' : 'Create assessment'}
+          </Link>
         </Card>
       </Page>
     )
@@ -67,7 +70,11 @@ export default function Risk() {
               </motion.li>
             ))}
           </motion.ul>
-          <Link to="/app/simulator" className="btn btn-primary mt-4">See how savings change this</Link>
+          {isReviewer ? (
+            <Link to="/app/dscr" className="btn btn-primary mt-4">Inspect DSCR analysis</Link>
+          ) : (
+            <Link to="/app/simulator" className="btn btn-primary mt-4">See how savings change this</Link>
+          )}
         </Card>
       </div>
 
@@ -112,11 +119,20 @@ export default function Risk() {
                     <p className="text-xl font-extrabold tabular-nums">{mlInsights.country_context.actual_account_ownership_pct}%</p>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3">
-                    <p className="text-xs text-slate-500">OOF Model Estimate</p>
+                    <p className="text-xs text-slate-500">Macro Model Estimate (OOF)</p>
                     <p className="text-xl font-extrabold tabular-nums">{mlInsights.country_context.oof_predicted_account_ownership_pct}%</p>
                   </div>
                 </div>
               )}
+              <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                {mlInsights.country_context
+                  ? `The out-of-fold estimate (${mlInsights.country_context.oof_predicted_account_ownership_pct}%) reflects what GDP, internet, mobile, electricity, and bank branch metrics predict for a peer country. ${
+                      mlInsights.country_context.actual_account_ownership_pct >= mlInsights.country_context.oof_predicted_account_ownership_pct
+                        ? `An actual rate of ${mlInsights.country_context.actual_account_ownership_pct}% exceeds that baseline, indicating stronger digital/mobile-money adoption.`
+                        : `An actual rate of ${mlInsights.country_context.actual_account_ownership_pct}% trails that baseline, indicating structural access gaps.`
+                    }`
+                  : 'Country-level context only; does not score individual MSMEs.'}
+              </p>
               <div className="space-y-1.5">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Top Country-Level Associations (Non-Causal)</p>
                 {mlInsights.permutation_importance_on_holdout?.slice(0, 4).map((f) => (

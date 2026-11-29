@@ -16,7 +16,7 @@ export function RequireRole({ roles, children }) {
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mx-auto mt-16 max-w-md rounded-2xl bg-white p-8 text-center text-slate-900">
       <Lock className="mx-auto mb-3 text-slate-400" size={36} />
       <h2 className="text-xl font-extrabold">Restricted page</h2>
-      <p className="mt-2 text-sm text-slate-600">Your role ({user.role}) cannot open this page. Log in as a financing reviewer to view the audit log.</p>
+      <p className="mt-2 text-sm text-slate-600">Your current role ({user.role}) does not have permission to open this workspace page.</p>
     </motion.div>
   )
 }

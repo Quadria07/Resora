@@ -109,7 +109,7 @@ def evaluate_financial_readiness(
     return ScorecardResult(
         score=score,
         tier=tier,
-        method="Deterministic Financial Readiness & Stress Scorecard",
+        method="Deterministic 5-Factor Scorecard (DSCR 35 + Stress 20 + Margin 20 + Payback 15 + Cashflow 10 = 100)",
         drivers=drivers,
         disclaimer=(
             "Decision-support scorecard using transparent, rule-based financial thresholds. "
@@ -137,6 +137,9 @@ def get_latest_outage_benchmark(
         for r in _load_wbes_rows()
         if r["country_iso3"] == code and r["indicator_id"] == indicator_id
     ]
+    if indicator_id == "IC.FRM.OUTG.ZS":
+        # Recent WDI waves report 0.0 where outage-loss was not collected; avoid treating missing as 0.0%
+        matches = [r for r in matches if Decimal(r["value"]) > Decimal(0)]
     if not matches:
         return None
     latest = max(matches, key=lambda r: int(r["year"]))

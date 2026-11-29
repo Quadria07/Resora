@@ -20,9 +20,9 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
-        <Route path="assessment" element={<Assessment />} />
+        <Route path="assessment" element={<RequireRole roles={['applicant']}><Assessment /></RequireRole>} />
         <Route path="risk" element={<Risk />} />
-        <Route path="simulator" element={<Simulator />} />
+        <Route path="simulator" element={<RequireRole roles={['applicant']}><Simulator /></RequireRole>} />
         <Route path="dscr" element={<Dscr />} />
         <Route path="readiness" element={<Readiness />} />
         <Route path="audit" element={<RequireRole roles={['reviewer', 'admin']}><Audit /></RequireRole>} />

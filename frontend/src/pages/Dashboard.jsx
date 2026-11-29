@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
-import { Wallet, Receipt, Banknote, ShieldCheck, Gauge, ArrowRight, Edit3, ClipboardList } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Wallet, Receipt, Banknote, ShieldCheck, Gauge, ArrowRight, Edit3, ClipboardList, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, RadialBar, RadialBarChart, ResponsiveContainer, Tooltip, XAxis, YAxis, PolarAngleAxis } from 'recharts'
 import { useApp } from '../context/AppContext'
 import { compare, times } from '../lib/finance'
@@ -8,8 +9,126 @@ import { Badge, Card, ChartTip, CountUp, Disclaimer, Page, PageHeader, Stat, lev
 
 const GREEN = '#10b981', NAVY = '#17335a', AMBER = '#f59e0b', RED = '#ef4444', SKY = '#38bdf8'
 
+const STATUS_TONE = { SUBMITTED: 'blue', NEEDS_INFO: 'amber', RECOMMENDED: 'emerald', DECLINED: 'red' }
+
+function ReviewerDashboard({ user, assessments, loading, selectAssessment, formatMoney }) {
+  const nav = useNavigate()
+  const [filter, setFilter] = useState('ALL')
+
+  const pendingCount = assessments.filter((x) => x.status === 'SUBMITTED' || x.status === 'NEEDS_INFO').length
+  const recCount = assessments.filter((x) => x.status === 'RECOMMENDED').length
+  const decCount = assessments.filter((x) => x.status === 'DECLINED').length
+  const filtered = filter === 'ALL' ? assessments : assessments.filter((x) => x.status === filter)
+
+  const openReview = async (id) => {
+    await selectAssessment(id)
+    nav('/app/readiness')
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title={`Reviewer Queue · ${(user.name || 'Reviewer').split(' ')[0]}`}
+        subtitle="Inspect submitted MSME assessments, verify DSCR stress scenarios, and record documented decisions."
+      />
+      <Disclaimer>
+        Reviewers evaluate cashflow affordability, resource savings provenance, and readiness drivers. Decisions are appended to the SHA-256 audit log.
+      </Disclaimer>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat icon={ClipboardList} label="Total Applications" tone="blue"><CountUp to={assessments.length} /></Stat>
+        <Stat icon={Clock} label="Pending Review" tone="amber"><CountUp to={pendingCount} /></Stat>
+        <Stat icon={CheckCircle2} label="Recommended" tone="emerald"><CountUp to={recCount} /></Stat>
+        <Stat icon={XCircle} label="Declined" tone="red"><CountUp to={decCount} /></Stat>
+      </div>
+
+      <Card className="mt-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-slate-900">Submitted MSME Applications</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {['ALL', 'SUBMITTED', 'NEEDS_INFO', 'RECOMMENDED', 'DECLINED'].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setFilter(st)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  filter === st ? 'bg-navy-950 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {st.replace('_', ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="py-8 text-center text-sm text-slate-500">Loading submitted applications...</p>
+        ) : filtered.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">No assessments match the selected status filter.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px]">
+              <thead>
+                <tr>
+                  <th className="th">Business</th>
+                  <th className="th">Country</th>
+                  <th className="th text-right">Est. Monthly Savings</th>
+                  <th className="th text-right">Baseline DSCR</th>
+                  <th className="th text-right">Post-Upgrade DSCR</th>
+                  <th className="th text-right">Readiness</th>
+                  <th className="th">Status</th>
+                  <th className="th text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((item) => {
+                  const sav = formatMoney(item.total_monthly_savings_minor / 100, item.currency_code)
+                  return (
+                    <tr key={item.id} className="hover:bg-slate-50/80">
+                      <td className="td">
+                        <p className="font-bold text-slate-900">{item.business_name}</p>
+                        <p className="text-xs text-slate-500">{item.sector}</p>
+                      </td>
+                      <td className="td">{item.country_iso3}</td>
+                      <td className="td text-right font-mono font-semibold tabular-nums">
+                        {sav.primary}
+                        {sav.converted && <span className="block text-[11px] text-slate-400">≈ {sav.converted}</span>}
+                      </td>
+                      <td className="td text-right font-mono tabular-nums">{times(item.dscr_baseline != null ? Number(item.dscr_baseline) : null)}</td>
+                      <td className="td text-right font-mono font-bold tabular-nums text-emerald-700">{times(item.dscr_post_base != null ? Number(item.dscr_post_base) : null)}</td>
+                      <td className="td text-right font-mono tabular-nums">{item.screening_score}/100</td>
+                      <td className="td"><Badge tone={STATUS_TONE[item.status] || 'slate'}>{item.status.replace('_', ' ')}</Badge></td>
+                      <td className="td text-right">
+                        <button type="button" onClick={() => openReview(item.id)} className="btn btn-outline px-3 py-1.5 text-xs">
+                          Open Review <ArrowRight size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </Page>
+  )
+}
+
 export default function Dashboard() {
   const { assessment: a, assessments, selectAssessment, user, loading, fx, displayCurrency, formatMoney } = useApp()
+
+  if (user && (user.role === 'reviewer' || user.role === 'admin')) {
+    return (
+      <ReviewerDashboard
+        user={user}
+        assessments={assessments}
+        loading={loading}
+        selectAssessment={selectAssessment}
+        formatMoney={formatMoney}
+      />
+    )
+  }
 
   if (loading && !a) {
     return (

@@ -12,9 +12,17 @@ const ITEMS = [['fuel', 'Fuel', Fuel], ['electricity', 'Electricity', Zap], ['ma
 
 export default function Simulator() {
   const { assessment: a, saveScenario, notify } = useApp()
-  const [t, setT] = useState(() =>
-    a ? a.targets || { fuel: a.fuel, electricity: a.electricity, materials: a.materials } : { fuel: 0, electricity: 0, materials: 0 }
-  )
+  const [t, setT] = useState(() => {
+    if (!a) return { fuel: 0, electricity: 0, materials: 0 }
+    if (a.targets) return a.targets
+    const totalRes = a.fuel + a.electricity + a.materials
+    const ratio = totalRes > 0 ? Math.min(0.8, (a.potentialSavings || 0) / totalRes) : 0
+    return {
+      fuel: Math.round(a.fuel * (1 - ratio)),
+      electricity: Math.round(a.electricity * (1 - ratio)),
+      materials: Math.round(a.materials * (1 - ratio)),
+    }
+  })
   if (!a) {
     return (
       <Page>
@@ -29,7 +37,9 @@ export default function Simulator() {
   const origCcy = a.currency_code || 'NGN'
   const money = (v) => formatCurrency(v, origCcy, 0)
   const before = evaluate(a), after = evaluate(a, t)
-  const r0 = readiness(before), r1 = readiness(after)
+  const baselineDscr = a.debtRepayment > 0 ? before.cashFlow / a.debtRepayment : null
+  const afterDscr = after.debtService > 0 ? after.cashFlow / after.debtService : null
+  const r0 = readiness({ ...before, dscr: baselineDscr }), r1 = readiness({ ...after, dscr: afterDscr })
   const total = a.fuel + a.electricity + a.materials
   const applyEstimate = () => { const k = total ? Math.min(1, a.potentialSavings / total) : 0; setT({ fuel: Math.round(a.fuel * (1 - k)), electricity: Math.round(a.electricity * (1 - k)), materials: Math.round(a.materials * (1 - k)) }) }
   const proj = Array.from({ length: 12 }, (_, i) => ({ name: 'M' + (i + 1), Savings: Math.round(after.saved * (i + 1)) }))
@@ -66,7 +76,7 @@ export default function Simulator() {
           <Card>
             <table className="w-full"><thead><tr><th className="th" /><th className="th">Before</th><th className="th">After</th></tr></thead><tbody>
               <tr><td className="td font-semibold">Monthly cash flow</td><td className="td tabular-nums">{money(before.cashFlow)}</td><td className="td font-bold tabular-nums text-emerald-700">{money(after.cashFlow)}</td></tr>
-              <tr><td className="td font-semibold">DSCR</td><td className="td tabular-nums">{times(before.dscr)}</td><td className="td font-bold tabular-nums text-emerald-700">{times(after.dscr)}</td></tr>
+              <tr><td className="td font-semibold">Baseline DSCR (existing debt) / Post-Upgrade DSCR</td><td className="td tabular-nums">{times(baselineDscr)}</td><td className="td font-bold tabular-nums text-emerald-700">{times(afterDscr)}</td></tr>
               <tr><td className="td font-semibold">Financing readiness</td><td className="td"><Badge tone={r0.tone}>{r0.label}</Badge></td><td className="td"><motion.span key={r1.label} initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="inline-block"><Badge tone={r1.tone}>{r1.label}</Badge></motion.span></td></tr>
             </tbody></table>
           </Card>
