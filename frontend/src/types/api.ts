@@ -114,6 +114,26 @@ export interface ReviewDecisionRequest {
   rationale: string;
 }
 
+export interface ReviewDecisionResponse {
+  id: string;
+  assessment_id: string;
+  reviewer_id: string;
+  decision: ReviewDecisionValue;
+  rationale: string;
+  created_at: string;
+}
+
+export interface AuditEventResponse {
+  id: string;
+  assessment_id: string;
+  actor_id: string;
+  event_type: string;
+  prev_hash: string;
+  event_hash: string;
+  chain_valid: boolean;
+  created_at: string;
+}
+
 export interface OutageBenchmarkResponse {
   country_iso3: string;
   country_name: string;
@@ -125,3 +145,61 @@ export interface OutageBenchmarkResponse {
   source_attribution: string;
 }
 
+export interface CountryBenchmarksResponse {
+  country_iso3: string;
+  available: boolean;
+  message?: string | null;
+  indicators: OutageBenchmarkResponse[];
+  provenance: ProvenanceTag;
+  source_attribution: string;
+}
+
+export interface InclusionInsightsResponse {
+  available: boolean;
+  message?: string;
+  model_scope?: string;
+  target_id?: string;
+  target_name?: string;
+  dataset_source?: string;
+  usable_records?: number;
+  unique_countries?: number;
+  years_covered?: number[];
+  selected_model?: string;
+  cv_comparison?: Record<
+    string,
+    {
+      group_cv_r2_mean: number;
+      group_cv_r2_std: number;
+      group_cv_mae_mean: number;
+      group_cv_rmse_mean: number;
+    }
+  >;
+  grouped_holdout_metrics?: {
+    holdout_countries: number;
+    holdout_rows: number;
+    holdout_r2: number;
+    holdout_mae: number;
+    holdout_rmse: number;
+  };
+  temporal_holdout_metrics?: {
+    train_max_year: number;
+    test_years: number[];
+    test_rows: number;
+    temporal_r2: number;
+    temporal_mae: number;
+  };
+  permutation_importance_on_holdout?: Array<{
+    feature_id: string;
+    feature_name: string;
+    importance_mean: number;
+    importance_std: number;
+  }>;
+  country_context?: {
+    country_iso3: string;
+    country_name: string;
+    latest_year: number;
+    actual_account_ownership_pct: number;
+    oof_predicted_account_ownership_pct: number;
+  } | null;
+  limitations?: string[];
+}

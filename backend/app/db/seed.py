@@ -55,3 +55,36 @@ def seed_demo_data(db: Session) -> None:
         ],
     )
     create_assessment(db, applicant, demo_bakery)
+
+    demo_packaging = AssessmentCreateRequest(
+        business_name="RiftValley Packaging Co. (Demo)",
+        sector="Light Manufacturing",
+        country_iso3="KEN",
+        currency_code="KES",
+        monthly_revenue_minor=280000000,
+        monthly_opex_minor=215000000,
+        existing_monthly_debt_service_minor=18000000,
+        existing_total_debt_minor=220000000,
+        proposed_financing_amount_minor=350000000,
+        annual_interest_rate_pct=Decimal("14.5"),
+        tenor_months=18,
+        resource_items=[
+            ResourceItemCreate(
+                resource_type="electricity",
+                unit_label="kWh/month",
+                current_monthly_units=Decimal(8500),
+                current_monthly_spend_minor=22100000,
+                proposed_efficiency_gain_pct=Decimal("32.0"),
+                investment_cost_minor=260000000,
+            ),
+            ResourceItemCreate(
+                resource_type="materials",
+                unit_label="kg/month",
+                current_monthly_units=Decimal(3200),
+                current_monthly_spend_minor=48000000,
+                proposed_efficiency_gain_pct=Decimal("22.0"),
+                investment_cost_minor=140000000,
+            ),
+        ],
+    )
+    create_assessment(db, applicant, demo_packaging)
