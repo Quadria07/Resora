@@ -1,14 +1,51 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes_assessments import router as assessments_router
+from app.api.routes_auth import router as auth_router
+from app.api.routes_benchmarks import router as benchmarks_router
+from app.core.config import get_settings
+from app.db.seed import seed_demo_data
+from app.db.session import Base, SessionLocal, engine
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_demo_data(db)
+    finally:
+        db.close()
+    yield
+
+
+settings = get_settings()
 
 app = FastAPI(
     title="Resora API",
     version="0.1.0",
     description="Sustainable MSME Finance and Resource-Efficiency Assessment Platform",
+    lifespan=lifespan,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+app.include_router(auth_router)
+app.include_router(assessments_router)
+app.include_router(benchmarks_router)
 
 
 @app.get("/healthz", tags=["health"])
 def health_check() -> dict[str, str]:
     """Liveness probe returning basic service status without sensitive metadata."""
     return {"status": "ok", "service": "resora-api"}
-
