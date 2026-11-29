@@ -23,14 +23,15 @@ export default function Risk() {
   }
   const { before: m } = compare(a)
   const sc = a.backendDetail?.scorecard
+  const postDscr = a.backendDetail?.dscr_post_base != null ? Number(a.backendDetail.dscr_post_base) : m.dscr
   const displayScore = sc ? sc.score : m.score
   const displayTier = sc ? sc.tier : `${m.level} risk`
-  const color = m.level === 'Low' || displayScore >= 75 ? '#10b981' : m.level === 'Moderate' || displayScore >= 50 ? '#f59e0b' : '#ef4444'
-  const text = m.level === 'Low'
-    ? `${a.name} shows a healthy cash flow position. Operating expenses use ${pct(m.expenseRatio)} of monthly revenue.`
-    : m.level === 'Moderate'
-      ? `${a.name} has a workable cash flow position, but operating expenses use ${pct(m.expenseRatio)} of monthly revenue.`
-      : `${a.name} is under financial pressure. Expenses use ${pct(m.expenseRatio)} of revenue and debt coverage is ${m.dscr == null ? 'unavailable' : m.dscr.toFixed(2) + 'x'}.`
+  const color = displayScore >= 75 ? '#10b981' : displayScore >= 50 ? '#f59e0b' : '#ef4444'
+  const text = displayScore >= 75
+    ? `${a.name} shows strong financial readiness. Operating expenses use ${pct(m.expenseRatio)} of monthly revenue and post-upgrade DSCR is ${postDscr == null ? 'N/A' : postDscr.toFixed(2) + 'x'}.`
+    : displayScore >= 50
+      ? `${a.name} shows moderate financial readiness. Operating expenses use ${pct(m.expenseRatio)} of monthly revenue and post-upgrade DSCR is ${postDscr == null ? 'N/A' : postDscr.toFixed(2) + 'x'}.`
+      : `${a.name} is under elevated financial pressure. Expenses use ${pct(m.expenseRatio)} of revenue and post-upgrade DSCR is ${postDscr == null ? 'N/A' : postDscr.toFixed(2) + 'x'}.`
 
   return (
     <Page>

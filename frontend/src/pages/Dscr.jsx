@@ -13,7 +13,16 @@ export default function Dscr() {
   const baseEval = a ? compare(a) : null
   const [f, setF] = useState(() =>
     a && baseEval
-      ? { cash: Math.round(baseEval.before.cashFlow), existing: a.debtRepayment, loan: a.loanAmount, term: a.term, rate: a.rate, savings: Math.round(baseEval.after.saved || a.potentialSavings) }
+      ? {
+          cash: Math.round(baseEval.before.cashFlow),
+          existing: a.debtRepayment,
+          loan: a.loanAmount,
+          term: a.term,
+          rate: a.rate,
+          savings: a.backendDetail
+            ? Math.round(a.backendDetail.total_monthly_savings_minor / 100)
+            : Math.round(baseEval.after.saved || a.potentialSavings),
+        }
       : { cash: 0, existing: 0, loan: 0, term: 12, rate: 0, savings: 0 }
   )
   if (!a) {
@@ -31,7 +40,7 @@ export default function Dscr() {
   const money = (v) => formatCurrency(v, origCcy, 0)
   const n = (k) => +f[k] || 0
   const pmt = payment(n('loan'), n('rate'), n('term')), service = n('existing') + pmt
-  const dBefore = service ? n('cash') / service : null, dAfter = service ? (n('cash') + n('savings')) / service : null
+  const dBefore = n('existing') > 0 ? n('cash') / n('existing') : null, dAfter = service ? (n('cash') + n('savings')) / service : null
   const [label, tone] = band(dAfter)
   const pos = (d) => Math.max(0, Math.min(100, ((d ?? 0) / 3) * 100))
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })

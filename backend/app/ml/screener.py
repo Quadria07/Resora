@@ -36,10 +36,10 @@ def evaluate_financial_readiness(
         drivers.append("No existing or proposed debt service burden (+30)")
     elif dscr_base >= Decimal("1.50"):
         score += 35
-        drivers.append(f"Strong Base DSCR ({dscr_base}x >= 1.50x demo ref) (+35)")
+        drivers.append(f"Strong Base DSCR ({dscr_base}x >= 1.50x threshold) (+35)")
     elif dscr_base >= Decimal("1.25"):
         score += 28
-        drivers.append(f"Adequate Base DSCR ({dscr_base}x >= 1.25x demo ref) (+28)")
+        drivers.append(f"Adequate Base DSCR ({dscr_base}x >= 1.25x threshold) (+28)")
     elif dscr_base >= Decimal("1.00"):
         score += 15
         drivers.append(f"Tight Base DSCR ({dscr_base}x) (+15)")
@@ -112,7 +112,7 @@ def evaluate_financial_readiness(
         method="Deterministic Financial Readiness & Stress Scorecard",
         drivers=drivers,
         disclaimer=(
-            "Decision-support scorecard using configurable demonstration cutoffs. "
+            "Decision-support scorecard using transparent, rule-based financial thresholds. "
             "Does not predict loan default probability or replace reviewer underwriting."
         ),
     )

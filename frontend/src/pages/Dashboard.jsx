@@ -98,7 +98,7 @@ export default function Dashboard() {
         <Stat icon={Receipt} label="Operating expenses" tone="blue" sub={expFmt.converted ? `≈ ${expFmt.converted}` : undefined}><CountUp to={before.expenses} format={cur} /></Stat>
         <Stat icon={Banknote} label="Available cash flow" sub={cfFmt.converted ? `≈ ${cfFmt.converted}` : undefined}><CountUp to={before.cashFlow} format={cur} /></Stat>
         <Stat icon={ShieldCheck} label="Readiness score" tone={displayScore >= 75 ? 'emerald' : displayScore >= 50 ? 'amber' : 'red'} sub={a.backendDetail?.scorecard?.tier || before.level}>{a.backendDetail ? `${a.backendDetail.screening_score}/100` : before.level}</Stat>
-        <Stat icon={Gauge} label="DSCR" sub={`After savings: ${times(backendDscrPost)}`}><CountUp to={backendDscrBase ?? 0} format={(v) => v.toFixed(2) + 'x'} /></Stat>
+        <Stat icon={Gauge} label="Post-Upgrade DSCR" sub={`Baseline (existing debt): ${times(backendDscrBase)}`}><CountUp to={backendDscrPost ?? 0} format={(v) => v.toFixed(2) + 'x'} /></Stat>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">

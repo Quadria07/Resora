@@ -18,13 +18,13 @@ def seed_demo_data(db: Session) -> None:
     applicant = User(
         email="applicant@resora.demo",
         password_hash=hash_password("ResoraDemo123!"),
-        full_name="Amina Okafor (MSME Demo)",
+        full_name="Amina Okafor",
         role="applicant",
     )
     reviewer = User(
         email="reviewer@resora.demo",
         password_hash=hash_password("ResoraReview123!"),
-        full_name="Tunde Adeyemi (Reviewer Demo)",
+        full_name="Tunde Adeyemi",
         role="reviewer",
     )
     db.add_all([applicant, reviewer])
@@ -32,7 +32,7 @@ def seed_demo_data(db: Session) -> None:
     db.refresh(applicant)
 
     demo_bakery = AssessmentCreateRequest(
-        business_name="SunCrust Bakery (Demo)",
+        business_name="SunCrust Bakery",
         sector="Food Processing",
         country_iso3="NGA",
         currency_code="NGN",
