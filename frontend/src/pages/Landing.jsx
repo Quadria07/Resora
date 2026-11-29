@@ -1,0 +1,135 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Menu, X, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, ShieldCheck, TrendingUp, Banknote, Zap } from 'lucide-react'
+import { useApp } from '../context/AppContext'
+import Logo from '../components/Logo'
+import { CountUp, fadeUp, stagger } from '../components/ui'
+
+const FEATURES = [
+  [ClipboardList, 'Business assessment', 'Enter revenue, expenses, debts and resource costs in one guided form with instant validation.'],
+  [Activity, 'Financial risk analysis', 'A colour-coded risk score with plain-language reasons for every factor.'],
+  [Leaf, 'Green savings simulator', 'Slide fuel, electricity and material costs down and see cash flow update live.'],
+  [Calculator, 'DSCR calculator', 'Know how many times your cash flow covers loan repayments, before and after savings.'],
+  [BadgeCheck, 'Loan readiness report', 'A clear readiness status with practical next steps you can print or share.'],
+  [ScrollText, 'Audit trail and roles', 'Every key action is logged, and access depends on your role.'],
+]
+const STEPS = [['Tell us about your business', 'Share revenue, expenses, debts and what you spend on fuel, power and materials.'], ['See your financial health', 'Get a risk level, cash flow and debt service coverage in seconds.'], ['Simulate green savings', 'Test cost cuts and see how they improve your ability to repay.']]
+
+export default function Landing() {
+  const { user } = useApp()
+  const [open, setOpen] = useState(false)
+  const links = [['#how', 'How it works'], ['#features', 'Features'], ['#benefits', 'Benefits']]
+  const cta = user ? <Link to="/app" className="btn btn-primary">Open dashboard</Link> : <><Link to="/login" className="btn btn-ghost">Log in</Link><Link to="/register" className="btn btn-primary">Get started</Link></>
+
+  return (
+    <div className="overflow-x-hidden bg-navy-950">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-navy-950/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+          <Logo />
+          <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-300 md:flex">{links.map(([h, l]) => <a key={h} href={h} className="transition hover:text-emerald-400">{l}</a>)}</nav>
+          <div className="hidden items-center gap-3 md:flex">{cta}</div>
+          <button className="rounded-lg p-2 text-white md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X /> : <Menu />}</button>
+        </div>
+        <AnimatePresence>
+          {open && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-white/10 md:hidden">
+              <div className="flex flex-col gap-1 px-5 py-4">
+                {links.map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 font-semibold text-slate-200 hover:bg-white/5">{l}</a>)}
+                <div className="mt-2 flex gap-3">{cta}</div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <section className="relative px-5 pb-20 pt-32 md:pt-40">
+        <div className="pointer-events-none absolute -right-20 top-10 h-[28rem] w-[28rem] animate-float rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-24 top-72 h-96 w-96 animate-float-slow rounded-full bg-sky-500/10 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+          <motion.div variants={stagger(0.12)} initial="hidden" animate="show">
+            <motion.p variants={fadeUp} className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300"><Zap size={14} />Green SME financing intelligence</motion.p>
+            <motion.h1 variants={fadeUp} className="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">Smarter financing. <span className="bg-gradient-to-r from-emerald-300 via-emerald-500 to-teal-300 bg-[length:200%_auto] bg-clip-text text-transparent animate-shimmer">Sustainable growth.</span></motion.h1>
+            <motion.p variants={fadeUp} className="mt-5 max-w-xl text-lg text-slate-400">Empower your business with intelligent financial risk analysis and sustainability-driven financing insights.</motion.p>
+            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
+              <Link to={user ? '/app/assessment' : '/register'} className="btn btn-primary px-6 py-3 text-base">Assess my business <ArrowRight size={18} /></Link>
+              <a href="#features" className="btn btn-ghost px-6 py-3 text-base">Explore platform</a>
+            </motion.div>
+            <motion.p variants={fadeUp} className="mt-5 flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={14} />Decision support only. Not a bank lending decision.</motion.p>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, y: 40, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: [0.2, 0.8, 0.2, 1] }} className="relative">
+            <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="rounded-3xl bg-white p-6 text-slate-900 shadow-2xl shadow-emerald-900/30">
+              <div className="mb-4 flex items-center justify-between"><p className="font-extrabold">Accra Fresh Foods</p><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">Moderate risk</span></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Monthly revenue</p><p className="text-xl font-extrabold">GH₵<CountUp to={25000} /></p></div>
+                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Cash flow</p><p className="text-xl font-extrabold">GH₵<CountUp to={6000} /></p></div>
+              </div>
+              <div className="mt-4 rounded-xl bg-navy-900 p-4 text-white">
+                <div className="flex items-end justify-between"><div><p className="text-xs text-slate-400">DSCR with green savings</p><p className="text-3xl font-extrabold text-emerald-400"><CountUp to={2.22} format={(v) => v.toFixed(2) + 'x'} /></p></div><p className="text-sm text-slate-400">from 1.96x (GH₵800 saved a month)</p></div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><motion.div initial={{ width: 0 }} animate={{ width: '74%' }} transition={{ duration: 1.6, delay: 0.8 }} className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" /></div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      <section id="how" className="px-5 py-20">
+        <div className="mx-auto max-w-6xl">
+          <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-10 text-3xl font-extrabold text-white md:text-4xl">How it works</motion.h2>
+          <div className="grid gap-5 md:grid-cols-3">
+            {STEPS.map(([t, d], i) => (
+              <motion.div key={t} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12, duration: 0.5 }} className="rounded-2xl border border-white/10 bg-white/5 p-6">
+                <span className="mb-4 grid h-10 w-10 place-content-center rounded-full bg-emerald-500 font-extrabold text-navy-950">{i + 1}</span>
+                <h3 className="mb-2 text-lg font-bold text-white">{t}</h3><p className="text-sm text-slate-400">{d}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="bg-navy-900 px-5 py-20">
+        <div className="mx-auto max-w-6xl">
+          <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-10 text-3xl font-extrabold text-white md:text-4xl">Everything you need to get loan-ready</motion.h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(([Icon, t, d], i) => (
+              <motion.div key={t} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: (i % 3) * 0.1, duration: 0.5 }} whileHover={{ y: -6 }} className="rounded-2xl bg-white p-6 text-slate-900 shadow-xl shadow-black/20">
+                <span className="mb-4 grid h-11 w-11 place-content-center rounded-xl bg-emerald-100 text-emerald-700"><Icon size={22} /></span>
+                <h3 className="mb-1.5 text-lg font-extrabold">{t}</h3><p className="text-sm text-slate-600">{d}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="benefits" className="px-5 py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
+          <div>
+            <h2 className="text-3xl font-extrabold text-white md:text-4xl">Cut costs. Strengthen repayment capacity.</h2>
+            <p className="mt-4 max-w-lg text-slate-400">Efficiency upgrades lower operating costs. VerdantCredit turns those savings into the cash flow evidence lenders look for.</p>
+            <Link to={user ? '/app' : '/register'} className="btn btn-primary mt-6 px-6 py-3">Start free <ArrowRight size={18} /></Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            {[[TrendingUp, 'Better coverage', 'See DSCR before and after savings'], [Banknote, 'Real savings', 'Monthly and yearly figures in cedis'], [ShieldCheck, 'Transparent', 'Every score shows its reasons'], [ScrollText, 'Accountable', 'Audit log of key actions']].map(([Icon, t, d], i) => (
+              <motion.div key={t} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="rounded-2xl border border-white/10 bg-white/5 p-5"><Icon className="mb-3 text-emerald-400" /><p className="font-bold text-white">{t}</p><p className="mt-1 text-xs text-slate-400">{d}</p></motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 pb-20">
+        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-10 text-center text-navy-950 shadow-2xl shadow-emerald-900/40">
+          <h2 className="text-3xl font-extrabold md:text-4xl">Ready to see your financing readiness?</h2>
+          <p className="mx-auto mt-3 max-w-xl font-medium opacity-80">Create an account or try a demo login and run your first assessment.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3"><Link to={user ? '/app/assessment' : '/register'} className="btn bg-navy-950 text-white hover:bg-navy-800">Assess my business</Link><Link to="/login" className="btn border border-navy-950/30 hover:bg-white/20">Try a demo login</Link></div>
+        </motion.div>
+      </section>
+
+      <footer className="border-t border-white/10 px-5 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row">
+          <Logo /><p className="text-center">VerdantCredit gives decision support only. It does not approve loans or guarantee financing.</p>
+        </div>
+      </footer>
+    </div>
+  )
+}

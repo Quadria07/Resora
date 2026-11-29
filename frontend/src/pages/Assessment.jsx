@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { Building2, Banknote, Leaf, Landmark, Sparkles } from 'lucide-react'
+import { useApp } from '../context/AppContext'
+import { money, sectors } from '../lib/finance'
+import { SEED_ASSESSMENT } from '../lib/seed'
+import { Card, Disclaimer, Field, Page, PageHeader } from '../components/ui'
+
+// [key, label, type, min, max, hint]
+const SECTIONS = [
+  ['Business information', Building2, [['name', 'Business name', 'text'], ['sector', 'Business sector', 'select'], ['years', 'Years in operation', 'number', 0, 100], ['employees', 'Number of employees', 'number', 1, 5000]]],
+  ['Financial information', Banknote, [['revenue', 'Monthly revenue (GH₵)', 'number', 1, 1e8], ['expenses', 'Monthly operating expenses (GH₵)', 'number', 0, 1e8], ['existingDebt', 'Existing debts, total (GH₵)', 'number', 0, 1e9], ['debtRepayment', 'Monthly debt repayment (GH₵)', 'number', 0, 1e8], ['reserves', 'Cash reserves (GH₵)', 'number', 0, 1e9]]],
+  ['Sustainability', Leaf, [['fuel', 'Monthly fuel expenditure (GH₵)', 'number', 0, 1e8], ['electricity', 'Monthly electricity expenditure (GH₵)', 'number', 0, 1e8], ['materials', 'Monthly material waste expenditure (GH₵)', 'number', 0, 1e8], ['potentialSavings', 'Estimated monthly savings potential (GH₵)', 'number', 0, 1e8]]],
+  ['Loan request', Landmark, [['loanAmount', 'Loan amount (GH₵)', 'number', 1, 1e9], ['term', 'Repayment term (months)', 'number', 3, 120], ['rate', 'Annual interest rate (%)', 'number', 0, 80]]],
+]
+
+export default function Assessment() {
+  const { assessment, submitAssessment, notify } = useApp()
+  const nav = useNavigate()
+  const [d, setD] = useState(() => Object.fromEntries(Object.entries(assessment).filter(([k]) => k !== 'targets')))
+  const [err, setErr] = useState({})
+  const [busy, setBusy] = useState(false)
+  const profit = (+d.revenue || 0) - (+d.expenses || 0)
+  const set = (k) => (e) => setD({ ...d, [k]: e.target.value })
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const x = {}
+    SECTIONS.flatMap((s) => s[2]).forEach(([k, label, type, mn, mx]) => {
+      const v = d[k]
+      if (type !== 'number') { if (!String(v ?? '').trim()) x[k] = 'This field is required.'; return }
+      if (v === '' || v == null || isNaN(+v)) x[k] = 'Enter a number.'
+      else if (+v < mn || +v > mx) x[k] = `Enter a value between ${mn.toLocaleString()} and ${mx.toLocaleString()}.`
+    })
+    if (!x.expenses && !x.fuel && !x.electricity && !x.materials && +d.fuel + +d.electricity + +d.materials > +d.expenses) x.expenses = 'Fuel, electricity and materials cannot add up to more than total expenses.'
+    if (!x.potentialSavings && +d.potentialSavings > +d.fuel + +d.electricity + +d.materials) x.potentialSavings = 'Savings cannot exceed your fuel, electricity and materials spend.'
+    setErr(x)
+    if (Object.keys(x).length) { notify('Fix the highlighted fields.'); return }
+    setBusy(true)
+    const out = { ...d }
+    SECTIONS.flatMap((s) => s[2]).forEach(([k, , t]) => { if (t === 'number') out[k] = +d[k] })
+    await submitAssessment(out)
+    notify('Assessment submitted')
+    nav('/app/risk')
+  }
+
+  return (
+    <Page>
+      <PageHeader title="Business assessment" subtitle="Enter your monthly figures. Everything is checked before it is analysed.">
+        <button type="button" onClick={() => { setD({ ...SEED_ASSESSMENT }); setErr({}) }} className="btn btn-ghost"><Sparkles size={16} />Fill with an example</button>
+      </PageHeader>
+      <Disclaimer />
+      <form noValidate onSubmit={submit} className="grid gap-5">
+        {SECTIONS.map(([title, Icon, fields]) => (
+          <Card key={title}>
+            <h2 className="mb-4 flex items-center gap-2.5 text-lg font-extrabold"><span className="grid h-9 w-9 place-content-center rounded-lg bg-emerald-100 text-emerald-700"><Icon size={18} /></span>{title}</h2>
+            <div className="grid gap-x-5 sm:grid-cols-2">
+              {fields.map(([k, label, type, mn, mx]) => type === 'select' ? (
+                <Field key={k} id={k} label={label} error={err[k]}><select id={k} className="input" value={d[k]} onChange={set(k)}>{sectors.map((s) => <option key={s}>{s}</option>)}</select></Field>
+              ) : (
+                <Field key={k} id={k} label={label} error={err[k]} type={type} min={mn} max={mx} step={type === 'number' ? 'any' : undefined} inputMode={type === 'number' ? 'decimal' : undefined} value={d[k] ?? ''} onChange={set(k)} />
+              ))}
+              {title === 'Financial information' && (
+                <div className="mb-4"><p className="mb-1 text-sm font-semibold text-slate-700">Monthly profit (calculated)</p><motion.p key={profit} initial={{ scale: 0.95, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className={`rounded-xl px-3.5 py-2.5 font-extrabold tabular-nums ${profit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{money(profit)}</motion.p></div>
+              )}
+            </div>
+          </Card>
+        ))}
+        <motion.div variants={{ hidden: { opacity: 0 }, show: { opacity: 1 } }} className="flex flex-wrap items-center gap-3">
+          <button disabled={busy} className="btn btn-primary px-7 py-3 text-base">{busy ? 'Analysing…' : 'Submit assessment'}</button>
+          <p className="text-sm text-slate-400">Your risk score, DSCR and readiness report update straight away.</p>
+        </motion.div>
+      </form>
+    </Page>
+  )
+}
