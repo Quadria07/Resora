@@ -9,9 +9,11 @@ const GREEN = '#10b981', NAVY = '#17335a', AMBER = '#f59e0b', RED = '#ef4444', S
 const cur = (v) => money(v)
 
 export default function Dashboard() {
-  const { assessment: a, user } = useApp()
+  const { assessment: a, assessments, selectAssessment, user } = useApp()
   const { before, after, monthlySavings } = compare(a)
   const est = monthlySavings || +a.potentialSavings
+  const backendDscrBase = a.backendDetail?.dscr_baseline != null ? Number(a.backendDetail.dscr_baseline) : before.dscr
+  const backendDscrPost = a.backendDetail?.dscr_post_base != null ? Number(a.backendDetail.dscr_post_base) : after.dscr
   const riskColor = before.level === 'Low' ? GREEN : before.level === 'Moderate' ? AMBER : RED
   const money0 = (v) => money(v)
   const rv = [{ name: 'Revenue', value: before.revenue, fill: GREEN }, { name: 'Expenses', value: before.expenses, fill: NAVY }, { name: 'Cash flow', value: before.cashFlow, fill: SKY }]
@@ -21,16 +23,32 @@ export default function Dashboard() {
 
   return (
     <Page>
-      <PageHeader title={`Hello, ${user.name.split(' ')[0]}`} subtitle={`Financial overview for ${a.name}. Figures are monthly unless stated.`}>
-        <Link to="/app/assessment" className="btn btn-primary">Update assessment <ArrowRight size={16} /></Link>
+      <PageHeader title={`Hello, ${(user.name || 'there').split(' ')[0]}`} subtitle={`Financial overview for ${a.name} (${a.currency_code || 'NGN'}). Figures are monthly unless stated.`}>
+        <div className="flex flex-wrap items-center gap-2">
+          {assessments.length > 1 && (
+            <select
+              aria-label="Select assessment"
+              className="input w-auto bg-white text-sm"
+              value={a.id || ''}
+              onChange={(e) => selectAssessment(e.target.value)}
+            >
+              {assessments.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.business_name} ({item.status})
+                </option>
+              ))}
+            </select>
+          )}
+          <Link to="/app/assessment" className="btn btn-primary">New assessment <ArrowRight size={16} /></Link>
+        </div>
       </PageHeader>
       <Disclaimer />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Stat icon={Wallet} label="Monthly revenue">GH₵<CountUp to={before.revenue} /></Stat>
-        <Stat icon={Receipt} label="Operating expenses" tone="blue">GH₵<CountUp to={before.expenses} /></Stat>
-        <Stat icon={Banknote} label="Available cash flow">GH₵<CountUp to={before.cashFlow} /></Stat>
-        <Stat icon={ShieldCheck} label="Financial risk" tone={levelTone[before.level]} sub={`Score ${before.score}/100`}>{before.level}</Stat>
-        <Stat icon={Gauge} label="DSCR" sub={`After savings: ${times(after.dscr)}`}><CountUp to={before.dscr ?? 0} format={(v) => v.toFixed(2) + 'x'} /></Stat>
+        <Stat icon={Wallet} label="Monthly revenue"><CountUp to={before.revenue} format={(v) => money(v)} /></Stat>
+        <Stat icon={Receipt} label="Operating expenses" tone="blue"><CountUp to={before.expenses} format={(v) => money(v)} /></Stat>
+        <Stat icon={Banknote} label="Available cash flow"><CountUp to={before.cashFlow} format={(v) => money(v)} /></Stat>
+        <Stat icon={ShieldCheck} label="Readiness score" tone="emerald" sub={a.backendDetail?.scorecard?.tier || before.level}>{a.backendDetail ? `${a.backendDetail.screening_score}/100` : before.level}</Stat>
+        <Stat icon={Gauge} label="DSCR" sub={`After savings: ${times(backendDscrPost)}`}><CountUp to={backendDscrBase ?? 0} format={(v) => v.toFixed(2) + 'x'} /></Stat>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">

@@ -3,8 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LayoutDashboard, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, LogOut, Menu, X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { ROLES } from '../lib/seed'
 import Logo from './Logo'
+
+const ROLE_LABELS = { applicant: 'MSME Applicant', reviewer: 'Financing Reviewer', admin: 'Administrator' }
 
 const NAV = [
   ['/app', 'Dashboard', LayoutDashboard, true],
@@ -13,7 +14,7 @@ const NAV = [
   ['/app/simulator', 'Savings simulator', Leaf],
   ['/app/dscr', 'DSCR calculator', Calculator],
   ['/app/readiness', 'Financing readiness', BadgeCheck],
-  ['/app/audit', 'Audit logs', ScrollText, false, ['analyst', 'underwriter']],
+  ['/app/audit', 'Audit logs', ScrollText, false, ['reviewer', 'admin']],
 ]
 
 function NavList({ user, onGo }) {
@@ -39,8 +40,8 @@ export default function AppLayout() {
   const Profile = () => (
     <div className="border-t border-white/10 pt-4">
       <div className="mb-3 flex items-center gap-3">
-        <span className="grid h-9 w-9 place-content-center rounded-full bg-emerald-500/20 font-bold text-emerald-300">{user.name[0]}</span>
-        <div className="min-w-0"><p className="truncate text-sm font-bold text-white">{user.name}</p><p className="text-xs text-slate-400">{ROLES[user.role]}</p></div>
+        <span className="grid h-9 w-9 place-content-center rounded-full bg-emerald-500/20 font-bold text-emerald-300">{(user.name || 'U')[0].toUpperCase()}</span>
+        <div className="min-w-0"><p className="truncate text-sm font-bold text-white">{user.name || user.email}</p><p className="text-xs text-slate-400">{ROLE_LABELS[user.role] || user.role}</p></div>
       </div>
       <button onClick={out} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"><LogOut size={16} />Log out</button>
     </div>

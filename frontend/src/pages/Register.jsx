@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { extractApiError } from '../lib/api'
 import AuthShell from '../components/AuthShell'
 import { Field, PasswordField } from '../components/ui'
-import { ROLES } from '../lib/seed'
 
 export default function Register() {
   const { user, register } = useApp()
   const nav = useNavigate()
-  const [f, setF] = useState({ name: '', email: '', pw: '', confirm: '', role: 'owner' })
+  const [f, setF] = useState({ name: '', email: '', pw: '', confirm: '' })
   const [err, setErr] = useState({})
+  const [busy, setBusy] = useState(false)
   if (user) return <Navigate to="/app" replace />
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const x = {}
     if (f.name.trim().length < 2) x.name = 'Enter your full name.'
@@ -22,21 +23,27 @@ export default function Register() {
     if (f.confirm !== f.pw) x.confirm = 'Passwords do not match.'
     setErr(x)
     if (Object.keys(x).length) return
-    try { register(f); nav('/app', { replace: true }) } catch (z) { setErr({ form: z.message }) }
+    setBusy(true)
+    try {
+      await register(f)
+      nav('/app', { replace: true })
+    } catch (z) {
+      setErr({ form: extractApiError(z, 'Could not create account.') })
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Start assessing your business in under two minutes.">
+    <AuthShell title="Create your MSME account" subtitle="Start assessing your business in under two minutes.">
       <form noValidate onSubmit={submit}>
         <Field id="name" label="Full name" autoComplete="name" value={f.name} error={err.name} onChange={set('name')} />
         <Field id="email" label="Email" type="email" autoComplete="email" value={f.email} error={err.email} onChange={set('email')} />
         <PasswordField id="pw" label="Password" autoComplete="new-password" value={f.pw} error={err.pw} onChange={set('pw')} />
         <PasswordField id="confirm" label="Confirm password" autoComplete="new-password" value={f.confirm} error={err.confirm} onChange={set('confirm')} />
-        <Field id="role" label="I am a" hint="Roles control which pages you can open. Analysts and underwriters can view the audit log.">
-          <select id="role" className="input" value={f.role} onChange={set('role')}>{Object.entries(ROLES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        </Field>
+        <p className="mb-3 text-xs text-slate-500">New accounts register as MSME Applicants. Reviewer accounts are provisioned by administrators.</p>
         <p role="alert" className="mb-3 min-h-5 text-sm font-medium text-red-600">{err.form}</p>
-        <button className="btn btn-primary w-full">Create account</button>
+        <button disabled={busy} className="btn btn-primary w-full">{busy ? 'Creating account...' : 'Create account'}</button>
       </form>
       <p className="mt-6 text-center text-sm text-slate-600">Already registered? <Link to="/login" className="font-bold text-emerald-700 hover:underline">Log in</Link></p>
     </AuthShell>

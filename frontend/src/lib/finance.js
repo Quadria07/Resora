@@ -2,7 +2,7 @@
 // DSCR definition used everywhere:
 //   DSCR = monthly cash available for debt service (revenue - operating expenses)
 //          / total monthly debt payments (existing repayments + new loan repayment)
-export const money = (n, d = 0) => 'GH₵' + Number(n || 0).toLocaleString('en-GH', { minimumFractionDigits: d, maximumFractionDigits: d })
+export const money = (n, d = 0) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 export const pct = (v, d = 0) => (v * 100).toFixed(d) + '%'
 export const times = (v) => (v == null || !isFinite(v) ? 'n/a' : v.toFixed(2) + 'x')
 

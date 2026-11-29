@@ -25,7 +25,7 @@ export default function App() {
         <Route path="simulator" element={<Simulator />} />
         <Route path="dscr" element={<Dscr />} />
         <Route path="readiness" element={<Readiness />} />
-        <Route path="audit" element={<RequireRole roles={['analyst', 'underwriter']}><Audit /></RequireRole>} />
+        <Route path="audit" element={<RequireRole roles={['reviewer', 'admin']}><Audit /></RequireRole>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

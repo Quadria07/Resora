@@ -8,7 +8,7 @@ export const SEED_USERS = [
 ]
 
 export const SEED_ASSESSMENT = {
-  name: 'Accra Fresh Foods', sector: 'Food processing', years: 6, employees: 14,
+  name: 'Accra Fresh Foods', sector: 'Food processing', country_iso3: 'GHA', currency_code: 'GHS', years: 6, employees: 14,
   revenue: 25000, expenses: 19000, existingDebt: 24000, debtRepayment: 2000, reserves: 15000,
   fuel: 2000, electricity: 1500, materials: 3000, potentialSavings: 1200,
   loanAmount: 20000, term: 24, rate: 24, targets: null,

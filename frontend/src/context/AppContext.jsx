@@ -1,44 +1,184 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { SEED_USERS, SEED_ASSESSMENT, SEED_AUDIT } from '../lib/seed'
-import { syncAssessment, isLive } from '../lib/api'
+import { SEED_ASSESSMENT } from '../lib/seed'
+import {
+  apiClient,
+  extractApiError,
+  fromBackendAssessment,
+  getToken,
+  saveToken,
+  toBackendAssessmentPayload,
+} from '../lib/api'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
-const KEY = 'verdantcredit-v1'
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
-const entry = (s, action, detail, u) => ({ ...s, audit: [{ id: uid(), ts: new Date().toISOString(), action, detail, actor: u ? u.name : 'System', role: u ? u.role : 'system' }, ...s.audit] })
+const USER_KEY = 'resora_user'
+
+function loadStoredUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || !parsed.email || !parsed.role) return null
+    return {
+      ...parsed,
+      name: parsed.name || parsed.full_name || parsed.email,
+    }
+  } catch {
+    return null
+  }
+}
 
 export function AppProvider({ children }) {
-  const [state, setState] = useState(() => load() || { users: SEED_USERS, assessment: SEED_ASSESSMENT, audit: SEED_AUDIT, session: null })
+  const [user, setUser] = useState(() => (getToken() ? loadStoredUser() : null))
+  const [assessments, setAssessments] = useState([])
+  const [assessment, setAssessment] = useState(SEED_ASSESSMENT)
+  const [audit, setAudit] = useState([])
+  const [benchmarks, setBenchmarks] = useState(null)
+  const [mlInsights, setMlInsights] = useState(null)
+  const [loading, setLoading] = useState(false)
   const [toast, setToast] = useState('')
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {} }, [state])
-  const user = state.users.find((u) => u.email === state.session) || null
 
-  const notify = useCallback((m) => { setToast(m); setTimeout(() => setToast(''), 2800) }, [])
+  const notify = useCallback((m) => {
+    setToast(m)
+    setTimeout(() => setToast(''), 3200)
+  }, [])
 
-  const login = (email, pw) => {
-    const u = state.users.find((x) => x.email === email.trim().toLowerCase() && x.pw === pw)
-    if (!u) throw new Error('Email or password is incorrect.')
-    setState((s) => entry({ ...s, session: u.email }, 'LOGIN', 'Signed in', u))
+  const loadContextualData = useCallback(async (countryIso3, assessmentId, role) => {
+    try {
+      const [bench, ml] = await Promise.all([
+        apiClient.getCountryBenchmarks(countryIso3),
+        apiClient.getInclusionInsights(countryIso3),
+      ])
+      setBenchmarks(bench)
+      setMlInsights(ml)
+    } catch {
+      // contextual data is optional
+    }
+    if (assessmentId && (role === 'reviewer' || role === 'admin')) {
+      try {
+        const events = await apiClient.getAuditLog(assessmentId)
+        setAudit(events)
+      } catch {
+        setAudit([])
+      }
+    }
+  }, [])
+
+  const refreshAssessments = useCallback(
+    async (activeUser) => {
+      const u = activeUser || user
+      if (!u) return
+      setLoading(true)
+      try {
+        const list = await apiClient.listAssessments()
+        setAssessments(list)
+        if (list.length > 0) {
+          const detail = await apiClient.getAssessment(list[0].id)
+          const mapped = fromBackendAssessment(detail)
+          setAssessment(mapped)
+          await loadContextualData(detail.country_iso3, detail.id, u.role)
+        }
+      } catch (err) {
+        notify(extractApiError(err, 'Could not load assessments from backend.'))
+      } finally {
+        setLoading(false)
+      }
+    },
+    [user, loadContextualData, notify]
+  )
+
+  useEffect(() => {
+    if (user && getToken()) {
+      refreshAssessments(user)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const selectAssessment = async (id) => {
+    const detail = await apiClient.getAssessment(id)
+    const mapped = fromBackendAssessment(detail)
+    setAssessment(mapped)
+    await loadContextualData(detail.country_iso3, detail.id, user?.role)
+    return mapped
+  }
+
+  const login = async (email, pw) => {
+    const resp = await apiClient.login(email.trim(), pw)
+    saveToken(resp.access_token)
+    const u = { ...resp.user, name: resp.user.full_name }
+    localStorage.setItem(USER_KEY, JSON.stringify(u))
+    setUser(u)
+    await refreshAssessments(u)
     return u
   }
-  const register = ({ name, email, pw, role }) => {
-    email = email.trim().toLowerCase()
-    if (state.users.some((x) => x.email === email)) throw new Error('That email is already registered. Log in instead.')
-    const u = { name: name.trim(), email, pw, role }
-    setState((s) => entry({ ...s, users: [...s.users, u], session: email }, 'REGISTER', 'Account created as ' + role, u))
+
+  const register = async ({ name, email, pw }) => {
+    const resp = await apiClient.register(email.trim(), pw, name.trim())
+    saveToken(resp.access_token)
+    const u = { ...resp.user, name: resp.user.full_name }
+    localStorage.setItem(USER_KEY, JSON.stringify(u))
+    setUser(u)
+    await refreshAssessments(u)
     return u
   }
-  const logout = () => setState((s) => entry({ ...s, session: null }, 'LOGOUT', 'Signed out', user))
 
-  const submitAssessment = async (data) => {
-    setState((s) => entry(entry({ ...s, assessment: { ...data, targets: null } }, 'ASSESSMENT_SUBMITTED', 'Business assessed: ' + data.name, user), 'RISK_SCORE_GENERATED', data.name, null))
-    if (isLive) { try { await syncAssessment(data) } catch { notify('Saved locally. The backend could not be reached.') } }
+  const logout = () => {
+    saveToken(null)
+    localStorage.removeItem(USER_KEY)
+    setUser(null)
+    setAssessments([])
+    setAudit([])
+    setAssessment(SEED_ASSESSMENT)
   }
-  const saveScenario = (targets, detail) => setState((s) => entry({ ...s, assessment: { ...s.assessment, targets } }, 'SIMULATION_COMPLETED', detail, user))
-  const logEvent = (action, detail) => setState((s) => entry(s, action, detail, user))
 
-  return <Ctx.Provider value={{ user, assessment: state.assessment, audit: state.audit, login, register, logout, submitAssessment, saveScenario, logEvent, notify, toast }}>{children}</Ctx.Provider>
+  const submitAssessment = async (form) => {
+    const payload = toBackendAssessmentPayload(form)
+    const detail = await apiClient.createAssessment(payload)
+    const mapped = fromBackendAssessment(detail)
+    setAssessment(mapped)
+    await refreshAssessments(user)
+    return mapped
+  }
+
+  const recordDecision = async (assessmentId, decision, rationale) => {
+    const res = await apiClient.recordDecision(assessmentId, decision, rationale)
+    await selectAssessment(assessmentId)
+    await refreshAssessments(user)
+    return res
+  }
+
+  const saveScenario = (targets, detail) => {
+    setAssessment((prev) => ({ ...prev, targets }))
+    if (detail) notify(detail)
+  }
+
+  const logEvent = () => {}
+
+  return (
+    <Ctx.Provider
+      value={{
+        user,
+        assessments,
+        assessment,
+        audit,
+        benchmarks,
+        mlInsights,
+        loading,
+        login,
+        register,
+        logout,
+        refreshAssessments,
+        selectAssessment,
+        submitAssessment,
+        recordDecision,
+        saveScenario,
+        logEvent,
+        notify,
+        toast,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  )
 }
