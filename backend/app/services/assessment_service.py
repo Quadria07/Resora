@@ -164,6 +164,106 @@ def get_assessment_detail(
     return _to_detail(row)
 
 
+def update_assessment(
+    db: Session,
+    current_user: User,
+    assessment_id: str,
+    payload: AssessmentCreateRequest,
+) -> AssessmentDetail:
+    stmt = (
+        select(Assessment)
+        .options(selectinload(Assessment.resource_items))
+        .where(
+            Assessment.id == assessment_id,
+            Assessment.owner_user_id == current_user.id,
+        )
+    )
+    assessment = db.scalar(stmt)
+    if not assessment:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found"
+        )
+    if assessment.status not in {"SUBMITTED", "NEEDS_INFO"}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot update assessment after final decision ({assessment.status})",
+        )
+
+    try:
+        engine_out = run_resource_efficiency_engine(payload)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    scorecard = evaluate_financial_readiness(payload, engine_out)
+    assessment.business_name = payload.business_name
+    assessment.sector = payload.sector
+    assessment.country_iso3 = payload.country_iso3
+    assessment.currency_code = payload.currency_code
+    assessment.monthly_revenue_minor = payload.monthly_revenue_minor
+    assessment.monthly_opex_minor = payload.monthly_opex_minor
+    assessment.existing_monthly_debt_service_minor = (
+        payload.existing_monthly_debt_service_minor
+    )
+    assessment.existing_total_debt_minor = payload.existing_total_debt_minor
+    assessment.proposed_financing_amount_minor = payload.proposed_financing_amount_minor
+    assessment.annual_interest_rate_pct = payload.annual_interest_rate_pct
+    assessment.tenor_months = payload.tenor_months
+    assessment.total_investment_cost_minor = engine_out.total_investment_cost_minor
+    assessment.total_monthly_savings_minor = engine_out.total_monthly_savings_minor
+    assessment.total_annual_savings_minor = engine_out.total_annual_savings_minor
+    assessment.proposed_monthly_debt_service_minor = (
+        engine_out.proposed_monthly_debt_service_minor
+    )
+    assessment.net_monthly_cashflow_delta_minor = (
+        engine_out.net_monthly_cashflow_delta_minor
+    )
+    assessment.dscr_baseline = engine_out.dscr_baseline
+    assessment.dscr_post_base = engine_out.dscr_post_base
+    assessment.simple_payback_months = engine_out.simple_payback_months
+    assessment.screening_score = scorecard.score
+    assessment.scenarios_json = json.dumps(
+        [s.model_dump(mode="json") for s in engine_out.scenarios]
+    )
+    assessment.scorecard_json = json.dumps(scorecard.model_dump(mode="json"))
+    assessment.status = "SUBMITTED"
+
+    assessment.resource_items.clear()
+    for item in engine_out.items:
+        assessment.resource_items.append(
+            ResourceItem(
+                resource_type=item.resource_type,
+                unit_label=item.unit_label,
+                current_monthly_units=item.current_monthly_units,
+                current_monthly_spend_minor=item.current_monthly_spend_minor,
+                proposed_efficiency_gain_pct=item.proposed_efficiency_gain_pct,
+                investment_cost_minor=item.investment_cost_minor,
+                projected_units_saved=item.projected_units_saved,
+                projected_units_after=item.projected_units_after,
+                monthly_savings_minor=item.monthly_savings_minor,
+                annual_savings_minor=item.annual_savings_minor,
+            )
+        )
+
+    db.flush()
+    append_audit_event(
+        db=db,
+        assessment_id=assessment.id,
+        actor_id=current_user.id,
+        event_type="ASSESSMENT_UPDATED",
+        payload={
+            "status": "SUBMITTED",
+            "screening_score": scorecard.score,
+            "resource_count": len(engine_out.items),
+        },
+    )
+    db.commit()
+    db.refresh(assessment)
+    return _to_detail(assessment)
+
+
 def record_review_decision(
     db: Session,
     reviewer: User,

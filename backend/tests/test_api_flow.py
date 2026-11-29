@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.core.rate_limit import reset_rate_limiter
 from app.db.seed import seed_demo_data
 from app.db.session import Base, get_db
 from app.main import app
@@ -12,6 +13,7 @@ from app.main import app
 
 @pytest.fixture()
 def client(tmp_path: Path):
+    reset_rate_limiter()
     db_file = tmp_path / "test_resora.db"
     test_engine = create_engine(
         f"sqlite:///{db_file}", connect_args={"check_same_thread": False}
@@ -147,3 +149,117 @@ def test_end_to_end_applicant_reviewer_and_rbac(client: TestClient) -> None:
     assert bench["country_iso3"] == "NGA"
     assert bench["indicator_id"] == "IC.ELC.OUTG.ZS"
     assert bench["provenance"] == "BENCHMARK_CONTEXT"
+
+    # Country benchmarks endpoint (all 3 indicators + missing country handling)
+    all_nga = client.get(
+        "/api/v1/benchmarks/countries/NGA",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert all_nga.status_code == 200
+    assert all_nga.json()["available"] is True
+    assert len(all_nga.json()["indicators"]) == 3
+
+    missing_country = client.get(
+        "/api/v1/benchmarks/countries/ZZZ",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert missing_country.status_code == 200
+    assert missing_country.json()["available"] is False
+
+
+def test_registration_idor_protection_and_update(client: TestClient) -> None:
+    # Register a new applicant account (role forced to applicant)
+    reg_resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "second.owner@resora.demo",
+            "password": "StrongPassword123!",
+            "full_name": "Chidi Nwosu",
+        },
+    )
+    assert reg_resp.status_code == 201
+    assert reg_resp.json()["user"]["role"] == "applicant"
+    token2 = reg_resp.json()["access_token"]
+
+    # Applicant 1 creates an assessment
+    token1 = _login(client, "applicant@resora.demo", "ResoraDemo123!")
+    payload = {
+        "business_name": "Kano ColdHub",
+        "sector": "Cold Storage",
+        "country_iso3": "NGA",
+        "currency_code": "NGN",
+        "monthly_revenue_minor": 3000000,
+        "monthly_opex_minor": 2000000,
+        "existing_monthly_debt_service_minor": 200000,
+        "existing_total_debt_minor": 1000000,
+        "proposed_financing_amount_minor": 500000,
+        "annual_interest_rate_pct": "15.0",
+        "tenor_months": 12,
+        "resource_items": [
+            {
+                "resource_type": "diesel",
+                "unit_label": "liters/month",
+                "current_monthly_units": "400",
+                "current_monthly_spend_minor": 500000,
+                "proposed_efficiency_gain_pct": "40",
+                "investment_cost_minor": 700000,
+            }
+        ],
+    }
+    created = client.post(
+        "/api/v1/assessments",
+        json=payload,
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert created.status_code == 201
+    aid = created.json()["id"]
+
+    # Applicant 2 cannot list, view, or update Applicant 1's assessment (IDOR protection)
+    list2 = client.get(
+        "/api/v1/assessments",
+        headers={"Authorization": f"Bearer {token2}"},
+    )
+    assert list2.status_code == 200
+    assert list2.json() == []
+
+    get2 = client.get(
+        f"/api/v1/assessments/{aid}",
+        headers={"Authorization": f"Bearer {token2}"},
+    )
+    assert get2.status_code == 404
+
+    put2 = client.put(
+        f"/api/v1/assessments/{aid}",
+        json=payload,
+        headers={"Authorization": f"Bearer {token2}"},
+    )
+    assert put2.status_code == 404
+
+    # Applicant 1 updates their own assessment while still SUBMITTED
+    payload["resource_items"][0]["proposed_efficiency_gain_pct"] = "50"
+    put1 = client.put(
+        f"/api/v1/assessments/{aid}",
+        json=payload,
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert put1.status_code == 200
+    assert put1.json()["total_monthly_savings_minor"] == 250000
+
+    # Reviewer approves, after which Applicant 1 cannot mutate the finalized assessment
+    rev_token = _login(client, "reviewer@resora.demo", "ResoraReview123!")
+    dec = client.post(
+        f"/api/v1/assessments/{aid}/decisions",
+        json={
+            "decision": "RECOMMENDED",
+            "rationale": "Strong DSCR improvement across Base and Stress cases.",
+        },
+        headers={"Authorization": f"Bearer {rev_token}"},
+    )
+    assert dec.status_code == 201
+
+    locked_put = client.put(
+        f"/api/v1/assessments/{aid}",
+        json=payload,
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert locked_put.status_code == 409

@@ -150,3 +150,25 @@ def get_latest_outage_benchmark(
         provenance="BENCHMARK_CONTEXT",
         source_attribution=WBES_ATTRIBUTION,
     )
+
+
+def get_all_country_benchmarks(country_iso3: str) -> list[OutageBenchmarkResponse]:
+    """Return latest verified World Bank indicator values for a country across all 3 codes."""
+    indicators = ["IC.ELC.OUTG.ZS", "IC.FRM.OUTG.ZS", "IC.FRM.BKWC.ZS"]
+    results: list[OutageBenchmarkResponse] = []
+    for ind in indicators:
+        item = get_latest_outage_benchmark(country_iso3, indicator_id=ind)
+        if item is not None:
+            results.append(item)
+    return results
+
+
+def list_benchmark_countries() -> list[dict[str, str]]:
+    """Return sorted list of ISO3 country codes and names present in the benchmark CSV."""
+    seen: dict[str, str] = {}
+    for row in _load_wbes_rows():
+        seen[row["country_iso3"]] = row["country_name"]
+    return [
+        {"country_iso3": code, "country_name": name}
+        for code, name in sorted(seen.items())
+    ]

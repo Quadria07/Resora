@@ -28,11 +28,11 @@ class AssessmentCreateRequest(StrictSchema):
     currency_code: str = Field(min_length=3, max_length=3, pattern=r"^[A-Z]{3}$")
     monthly_revenue_minor: int = Field(ge=0)
     monthly_opex_minor: int = Field(ge=0)
-    existing_monthly_debt_service_minor: int = Field(ge=0)
-    existing_total_debt_minor: int = Field(ge=0)
-    proposed_financing_amount_minor: int = Field(ge=0)
-    annual_interest_rate_pct: Decimal = Field(ge=0, le=100)
-    tenor_months: int = Field(ge=3, le=120)
+    existing_monthly_debt_service_minor: int = Field(default=0, ge=0)
+    existing_total_debt_minor: int = Field(default=0, ge=0)
+    proposed_financing_amount_minor: int = Field(default=0, ge=0)
+    annual_interest_rate_pct: Decimal = Field(default=Decimal(0), ge=0, le=100)
+    tenor_months: int = Field(default=12, ge=3, le=120)
     resource_items: list[ResourceItemCreate] = Field(min_length=1, max_length=10)
 
 
@@ -134,6 +134,15 @@ class OutageBenchmarkResponse(StrictSchema):
     indicator_id: str
     indicator_name: str
     value: Decimal
+    provenance: ProvenanceTag = "BENCHMARK_CONTEXT"
+    source_attribution: str
+
+
+class CountryBenchmarksResponse(StrictSchema):
+    country_iso3: str
+    available: bool
+    message: str | None = None
+    indicators: list[OutageBenchmarkResponse]
     provenance: ProvenanceTag = "BENCHMARK_CONTEXT"
     source_attribution: str
 

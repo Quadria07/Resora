@@ -51,6 +51,18 @@ def get_assessment(
     return assessment_service.get_assessment_detail(db, current_user, assessment_id)
 
 
+@router.put("/{assessment_id}", response_model=AssessmentDetail)
+def update_assessment(
+    assessment_id: str,
+    payload: AssessmentCreateRequest,
+    current_user: User = Depends(require_roles("applicant", "admin")),
+    db: Session = Depends(get_db),
+) -> AssessmentDetail:
+    return assessment_service.update_assessment(
+        db, current_user, assessment_id, payload
+    )
+
+
 @router.post(
     "/{assessment_id}/decisions",
     response_model=ReviewDecisionResponse,
