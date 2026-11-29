@@ -8,6 +8,7 @@ import urllib.request
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
@@ -24,7 +25,6 @@ FEATURES = [
     "IT.CEL.SETS.P2",
     "EG.ELC.ACCS.ZS",
     "FB.CBK.BRCH.P5",
-    "EG.FEC.RNEW.ZS",
 ]
 FEATURE_LABELS = {
     "NY.GDP.PCAP.PP.KD": "GDP per capita, PPP (constant 2021 intl $)",
@@ -32,7 +32,6 @@ FEATURE_LABELS = {
     "IT.CEL.SETS.P2": "Mobile cellular subscriptions (per 100 people)",
     "EG.ELC.ACCS.ZS": "Access to electricity (% of population)",
     "FB.CBK.BRCH.P5": "Commercial bank branches (per 100,000 adults)",
-    "EG.FEC.RNEW.ZS": "Renewable energy consumption (% of total final energy)",
 }
 
 
@@ -103,6 +102,12 @@ def main() -> None:
     groups = wide["country_iso3"].to_numpy()
 
     candidates = {
+        "DummyMeanBaseline": Pipeline(
+            [
+                ("imputer", SimpleImputer(strategy="median")),
+                ("model", DummyRegressor(strategy="mean")),
+            ]
+        ),
         "Ridge": Pipeline(
             [
                 ("imputer", SimpleImputer(strategy="median")),
@@ -237,7 +242,7 @@ def main() -> None:
         "limitations": [
             "Country-year aggregates (ages 15+) cannot be used to score individual MSMEs or predict loan default.",
             "Permutation feature importance reflects statistical association across countries, not causation.",
-            "Renewable energy share (EG.FEC.RNEW.ZS) has partial missingness in recent years and is median-imputed inside the pipeline.",
+            "EG.FEC.RNEW.ZS (renewable energy share) was excluded after audit showed 148/155 missing rows in 2022-2024.",
         ],
     }
     report_path = art_dir / "inclusion_model_report.json"
