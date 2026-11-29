@@ -166,6 +166,18 @@ def test_end_to_end_applicant_reviewer_and_rbac(client: TestClient) -> None:
     assert missing_country.status_code == 200
     assert missing_country.json()["available"] is False
 
+    # Country-level ML financial inclusion insights endpoint
+    ml_resp = client.get(
+        "/api/v1/ml/inclusion-insights?country_iso3=NGA",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert ml_resp.status_code == 200
+    ml_data = ml_resp.json()
+    assert ml_data["available"] is True
+    assert ml_data["selected_model"] == "RandomForestRegressor"
+    assert ml_data["usable_records"] == 705
+    assert ml_data["country_context"]["country_iso3"] == "NGA"
+
 
 def test_registration_idor_protection_and_update(client: TestClient) -> None:
     # Register a new applicant account (role forced to applicant)

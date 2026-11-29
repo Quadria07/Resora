@@ -76,6 +76,7 @@ All endpoints below require `Authorization: Bearer <jwt>`.
 | `GET` | `/api/v1/benchmarks/countries` | Any authenticated | List available ISO3 countries in the World Bank benchmark CSV |
 | `GET` | `/api/v1/benchmarks/countries/{iso3}` | Any authenticated | Get all 3 World Bank Enterprise Surveys indicators for a country (`available: false` if missing) |
 | `GET` | `/api/v1/benchmarks/outages/{iso3}` | Any authenticated | Get single indicator (`?indicator_id=IC.ELC.OUTG.ZS\|IC.FRM.OUTG.ZS\|IC.FRM.BKWC.ZS`) |
+| `GET` | `/api/v1/ml/inclusion-insights` | Any authenticated | Country-level financial inclusion ML model metrics, feature associations, and optional `?country_iso3=NGA` snapshot |
 
 ### Sample `POST /api/v1/assessments` Request
 ```json
@@ -124,3 +125,4 @@ Display the provenance tags returned in `provenance_notes` and benchmark respons
 **Known Limitations:**
 - Scorecard uses configurable demonstration cutoffs and is **not** an ML default-probability model or lender underwriting policy.
 - Auth rate limiting is in-memory per process (resets on server restart).
+

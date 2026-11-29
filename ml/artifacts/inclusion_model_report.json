@@ -1,0 +1,1220 @@
+{
+  "model_scope": "Country-level contextual financial inclusion model (NOT MSME loan eligibility or credit-risk prediction)",
+  "target_id": "FX.OWN.TOTL.ZS",
+  "target_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+  "dataset_source": "World Bank Open Data API (Global Findex & World Development Indicators), CC BY 4.0",
+  "usable_records": 705,
+  "unique_countries": 161,
+  "years_covered": [
+    2011,
+    2014,
+    2017,
+    2021,
+    2022,
+    2024
+  ],
+  "selected_model": "RandomForestRegressor",
+  "cv_comparison": {
+    "Ridge": {
+      "group_cv_r2_mean": 0.6517,
+      "group_cv_r2_std": 0.0945,
+      "group_cv_mae_mean": 13.5726,
+      "group_cv_rmse_mean": 16.9103
+    },
+    "RandomForestRegressor": {
+      "group_cv_r2_mean": 0.7017,
+      "group_cv_r2_std": 0.1043,
+      "group_cv_mae_mean": 11.631,
+      "group_cv_rmse_mean": 15.5496
+    }
+  },
+  "grouped_holdout_metrics": {
+    "holdout_countries": 33,
+    "holdout_rows": 148,
+    "holdout_r2": 0.7306,
+    "holdout_mae": 12.1063,
+    "holdout_rmse": 15.9987
+  },
+  "temporal_holdout_metrics": {
+    "train_max_year": 2021,
+    "test_years": [
+      2022,
+      2024
+    ],
+    "test_rows": 155,
+    "temporal_r2": 0.5724,
+    "temporal_mae": 11.5827
+  },
+  "permutation_importance_on_holdout": [
+    {
+      "feature_id": "NY.GDP.PCAP.PP.KD",
+      "feature_name": "GDP per capita, PPP (constant 2021 intl $)",
+      "importance_mean": 0.7119,
+      "importance_std": 0.0963
+    },
+    {
+      "feature_id": "IT.NET.USER.ZS",
+      "feature_name": "Individuals using the Internet (% of population)",
+      "importance_mean": 0.2664,
+      "importance_std": 0.0396
+    },
+    {
+      "feature_id": "FB.CBK.BRCH.P5",
+      "feature_name": "Commercial bank branches (per 100,000 adults)",
+      "importance_mean": 0.0432,
+      "importance_std": 0.0079
+    },
+    {
+      "feature_id": "IT.CEL.SETS.P2",
+      "feature_name": "Mobile cellular subscriptions (per 100 people)",
+      "importance_mean": 0.0278,
+      "importance_std": 0.0098
+    },
+    {
+      "feature_id": "EG.FEC.RNEW.ZS",
+      "feature_name": "Renewable energy consumption (% of total final energy)",
+      "importance_mean": 0.0118,
+      "importance_std": 0.0071
+    },
+    {
+      "feature_id": "EG.ELC.ACCS.ZS",
+      "feature_name": "Access to electricity (% of population)",
+      "importance_mean": 0.0042,
+      "importance_std": 0.0056
+    }
+  ],
+  "country_snapshots": {
+    "AFG": {
+      "country_iso3": "AFG",
+      "country_name": "Afghanistan",
+      "latest_year": 2021,
+      "actual_account_ownership_pct": 9.65,
+      "oof_predicted_account_ownership_pct": 31.46
+    },
+    "AGO": {
+      "country_iso3": "AGO",
+      "country_name": "Angola",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 29.32,
+      "oof_predicted_account_ownership_pct": 35.83
+    },
+    "ALB": {
+      "country_iso3": "ALB",
+      "country_name": "Albania",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 46.07,
+      "oof_predicted_account_ownership_pct": 76.58
+    },
+    "ARE": {
+      "country_iso3": "ARE",
+      "country_name": "United Arab Emirates",
+      "latest_year": 2021,
+      "actual_account_ownership_pct": 85.74,
+      "oof_predicted_account_ownership_pct": 94.67
+    },
+    "ARG": {
+      "country_iso3": "ARG",
+      "country_name": "Argentina",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 81.74,
+      "oof_predicted_account_ownership_pct": 68.52
+    },
+    "ARM": {
+      "country_iso3": "ARM",
+      "country_name": "Armenia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 71.37,
+      "oof_predicted_account_ownership_pct": 78.09
+    },
+    "AUS": {
+      "country_iso3": "AUS",
+      "country_name": "Australia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.01,
+      "oof_predicted_account_ownership_pct": 98.99
+    },
+    "AUT": {
+      "country_iso3": "AUT",
+      "country_name": "Austria",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.51,
+      "oof_predicted_account_ownership_pct": 99.0
+    },
+    "AZE": {
+      "country_iso3": "AZE",
+      "country_name": "Azerbaijan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 56.3,
+      "oof_predicted_account_ownership_pct": 80.21
+    },
+    "BDI": {
+      "country_iso3": "BDI",
+      "country_name": "Burundi",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 7.11,
+      "oof_predicted_account_ownership_pct": 20.69
+    },
+    "BEL": {
+      "country_iso3": "BEL",
+      "country_name": "Belgium",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.24,
+      "oof_predicted_account_ownership_pct": 98.69
+    },
+    "BEN": {
+      "country_iso3": "BEN",
+      "country_name": "Benin",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 51.84,
+      "oof_predicted_account_ownership_pct": 52.01
+    },
+    "BFA": {
+      "country_iso3": "BFA",
+      "country_name": "Burkina Faso",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 51.43,
+      "oof_predicted_account_ownership_pct": 41.62
+    },
+    "BGD": {
+      "country_iso3": "BGD",
+      "country_name": "Bangladesh",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 43.28,
+      "oof_predicted_account_ownership_pct": 43.93
+    },
+    "BGR": {
+      "country_iso3": "BGR",
+      "country_name": "Bulgaria",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 84.72,
+      "oof_predicted_account_ownership_pct": 82.28
+    },
+    "BHR": {
+      "country_iso3": "BHR",
+      "country_name": "Bahrain",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 82.32,
+      "oof_predicted_account_ownership_pct": 90.76
+    },
+    "BIH": {
+      "country_iso3": "BIH",
+      "country_name": "Bosnia and Herzegovina",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 77.46,
+      "oof_predicted_account_ownership_pct": 75.62
+    },
+    "BLR": {
+      "country_iso3": "BLR",
+      "country_name": "Belarus",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 81.16,
+      "oof_predicted_account_ownership_pct": 68.26
+    },
+    "BLZ": {
+      "country_iso3": "BLZ",
+      "country_name": "Belize",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 67.97,
+      "oof_predicted_account_ownership_pct": 49.51
+    },
+    "BOL": {
+      "country_iso3": "BOL",
+      "country_name": "Bolivia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 56.85,
+      "oof_predicted_account_ownership_pct": 49.06
+    },
+    "BRA": {
+      "country_iso3": "BRA",
+      "country_name": "Brazil",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 86.38,
+      "oof_predicted_account_ownership_pct": 65.46
+    },
+    "BTN": {
+      "country_iso3": "BTN",
+      "country_name": "Bhutan",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 33.67,
+      "oof_predicted_account_ownership_pct": 40.76
+    },
+    "BWA": {
+      "country_iso3": "BWA",
+      "country_name": "Botswana",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 61.44,
+      "oof_predicted_account_ownership_pct": 61.44
+    },
+    "CAF": {
+      "country_iso3": "CAF",
+      "country_name": "Central African Republic",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 13.75,
+      "oof_predicted_account_ownership_pct": 15.19
+    },
+    "CAN": {
+      "country_iso3": "CAN",
+      "country_name": "Canada",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.4,
+      "oof_predicted_account_ownership_pct": 98.68
+    },
+    "CHE": {
+      "country_iso3": "CHE",
+      "country_name": "Switzerland",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.41,
+      "oof_predicted_account_ownership_pct": 98.46
+    },
+    "CHL": {
+      "country_iso3": "CHL",
+      "country_name": "Chile",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 85.07,
+      "oof_predicted_account_ownership_pct": 71.9
+    },
+    "CHN": {
+      "country_iso3": "CHN",
+      "country_name": "China",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 89.38,
+      "oof_predicted_account_ownership_pct": 78.18
+    },
+    "CIV": {
+      "country_iso3": "CIV",
+      "country_name": "Cote d'Ivoire",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 57.57,
+      "oof_predicted_account_ownership_pct": 54.69
+    },
+    "CMR": {
+      "country_iso3": "CMR",
+      "country_name": "Cameroon",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 60.87,
+      "oof_predicted_account_ownership_pct": 49.45
+    },
+    "COD": {
+      "country_iso3": "COD",
+      "country_name": "Congo, Dem. Rep.",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 39.21,
+      "oof_predicted_account_ownership_pct": 45.31
+    },
+    "COG": {
+      "country_iso3": "COG",
+      "country_name": "Congo, Rep.",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 55.58,
+      "oof_predicted_account_ownership_pct": 47.7
+    },
+    "COL": {
+      "country_iso3": "COL",
+      "country_name": "Colombia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 57.06,
+      "oof_predicted_account_ownership_pct": 70.98
+    },
+    "COM": {
+      "country_iso3": "COM",
+      "country_name": "Comoros",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 45.46,
+      "oof_predicted_account_ownership_pct": 45.34
+    },
+    "CRI": {
+      "country_iso3": "CRI",
+      "country_name": "Costa Rica",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 71.35,
+      "oof_predicted_account_ownership_pct": 79.76
+    },
+    "CYP": {
+      "country_iso3": "CYP",
+      "country_name": "Cyprus",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 96.13,
+      "oof_predicted_account_ownership_pct": 95.02
+    },
+    "CZE": {
+      "country_iso3": "CZE",
+      "country_name": "Czechia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 92.28,
+      "oof_predicted_account_ownership_pct": 97.24
+    },
+    "DEU": {
+      "country_iso3": "DEU",
+      "country_name": "Germany",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.3,
+      "oof_predicted_account_ownership_pct": 98.98
+    },
+    "DJI": {
+      "country_iso3": "DJI",
+      "country_name": "Djibouti",
+      "latest_year": 2011,
+      "actual_account_ownership_pct": 12.27,
+      "oof_predicted_account_ownership_pct": 22.17
+    },
+    "DNK": {
+      "country_iso3": "DNK",
+      "country_name": "Denmark",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.65,
+      "oof_predicted_account_ownership_pct": 93.5
+    },
+    "DOM": {
+      "country_iso3": "DOM",
+      "country_name": "Dominican Republic",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 64.78,
+      "oof_predicted_account_ownership_pct": 68.39
+    },
+    "DZA": {
+      "country_iso3": "DZA",
+      "country_name": "Algeria",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 35.29,
+      "oof_predicted_account_ownership_pct": 51.52
+    },
+    "ECU": {
+      "country_iso3": "ECU",
+      "country_name": "Ecuador",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 64.51,
+      "oof_predicted_account_ownership_pct": 54.56
+    },
+    "EGY": {
+      "country_iso3": "EGY",
+      "country_name": "Egypt, Arab Rep.",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 43.11,
+      "oof_predicted_account_ownership_pct": 69.19
+    },
+    "ESP": {
+      "country_iso3": "ESP",
+      "country_name": "Spain",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.38,
+      "oof_predicted_account_ownership_pct": 97.07
+    },
+    "EST": {
+      "country_iso3": "EST",
+      "country_name": "Estonia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.9,
+      "oof_predicted_account_ownership_pct": 87.8
+    },
+    "ETH": {
+      "country_iso3": "ETH",
+      "country_name": "Ethiopia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 48.83,
+      "oof_predicted_account_ownership_pct": 44.36
+    },
+    "FIN": {
+      "country_iso3": "FIN",
+      "country_name": "Finland",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.84,
+      "oof_predicted_account_ownership_pct": 98.8
+    },
+    "FRA": {
+      "country_iso3": "FRA",
+      "country_name": "France",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.19,
+      "oof_predicted_account_ownership_pct": 97.49
+    },
+    "GAB": {
+      "country_iso3": "GAB",
+      "country_name": "Gabon",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 68.18,
+      "oof_predicted_account_ownership_pct": 63.75
+    },
+    "GBR": {
+      "country_iso3": "GBR",
+      "country_name": "United Kingdom",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.28,
+      "oof_predicted_account_ownership_pct": 98.21
+    },
+    "GEO": {
+      "country_iso3": "GEO",
+      "country_name": "Georgia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 78.82,
+      "oof_predicted_account_ownership_pct": 81.83
+    },
+    "GHA": {
+      "country_iso3": "GHA",
+      "country_name": "Ghana",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 81.24,
+      "oof_predicted_account_ownership_pct": 53.6
+    },
+    "GIN": {
+      "country_iso3": "GIN",
+      "country_name": "Guinea",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 36.05,
+      "oof_predicted_account_ownership_pct": 46.94
+    },
+    "GMB": {
+      "country_iso3": "GMB",
+      "country_name": "Gambia, The",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 38.16,
+      "oof_predicted_account_ownership_pct": 58.7
+    },
+    "GRC": {
+      "country_iso3": "GRC",
+      "country_name": "Greece",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 88.55,
+      "oof_predicted_account_ownership_pct": 86.02
+    },
+    "GTM": {
+      "country_iso3": "GTM",
+      "country_name": "Guatemala",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 38.28,
+      "oof_predicted_account_ownership_pct": 42.58
+    },
+    "HKG": {
+      "country_iso3": "HKG",
+      "country_name": "Hong Kong SAR, China",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 97.31,
+      "oof_predicted_account_ownership_pct": 92.29
+    },
+    "HND": {
+      "country_iso3": "HND",
+      "country_name": "Honduras",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 42.44,
+      "oof_predicted_account_ownership_pct": 39.37
+    },
+    "HRV": {
+      "country_iso3": "HRV",
+      "country_name": "Croatia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 92.64,
+      "oof_predicted_account_ownership_pct": 94.43
+    },
+    "HTI": {
+      "country_iso3": "HTI",
+      "country_name": "Haiti",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 32.62,
+      "oof_predicted_account_ownership_pct": 42.6
+    },
+    "HUN": {
+      "country_iso3": "HUN",
+      "country_name": "Hungary",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 86.96,
+      "oof_predicted_account_ownership_pct": 89.76
+    },
+    "IDN": {
+      "country_iso3": "IDN",
+      "country_name": "Indonesia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 56.33,
+      "oof_predicted_account_ownership_pct": 57.77
+    },
+    "IND": {
+      "country_iso3": "IND",
+      "country_name": "India",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 89.02,
+      "oof_predicted_account_ownership_pct": 41.19
+    },
+    "IRL": {
+      "country_iso3": "IRL",
+      "country_name": "Ireland",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.29,
+      "oof_predicted_account_ownership_pct": 98.98
+    },
+    "IRN": {
+      "country_iso3": "IRN",
+      "country_name": "Iran, Islamic Rep.",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 91.06,
+      "oof_predicted_account_ownership_pct": 76.39
+    },
+    "IRQ": {
+      "country_iso3": "IRQ",
+      "country_name": "Iraq",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 30.16,
+      "oof_predicted_account_ownership_pct": 56.92
+    },
+    "ISL": {
+      "country_iso3": "ISL",
+      "country_name": "Iceland",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.85,
+      "oof_predicted_account_ownership_pct": 95.98
+    },
+    "ISR": {
+      "country_iso3": "ISR",
+      "country_name": "Israel",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 89.27,
+      "oof_predicted_account_ownership_pct": 94.23
+    },
+    "ITA": {
+      "country_iso3": "ITA",
+      "country_name": "Italy",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 86.02,
+      "oof_predicted_account_ownership_pct": 98.24
+    },
+    "JAM": {
+      "country_iso3": "JAM",
+      "country_name": "Jamaica",
+      "latest_year": 2021,
+      "actual_account_ownership_pct": 73.3,
+      "oof_predicted_account_ownership_pct": 52.27
+    },
+    "JOR": {
+      "country_iso3": "JOR",
+      "country_name": "Jordan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 46.46,
+      "oof_predicted_account_ownership_pct": 44.61
+    },
+    "JPN": {
+      "country_iso3": "JPN",
+      "country_name": "Japan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.52,
+      "oof_predicted_account_ownership_pct": 96.5
+    },
+    "KAZ": {
+      "country_iso3": "KAZ",
+      "country_name": "Kazakhstan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 87.05,
+      "oof_predicted_account_ownership_pct": 81.09
+    },
+    "KEN": {
+      "country_iso3": "KEN",
+      "country_name": "Kenya",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 90.12,
+      "oof_predicted_account_ownership_pct": 47.07
+    },
+    "KGZ": {
+      "country_iso3": "KGZ",
+      "country_name": "Kyrgyz Republic",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 72.26,
+      "oof_predicted_account_ownership_pct": 52.76
+    },
+    "KHM": {
+      "country_iso3": "KHM",
+      "country_name": "Cambodia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 39.03,
+      "oof_predicted_account_ownership_pct": 47.31
+    },
+    "KOR": {
+      "country_iso3": "KOR",
+      "country_name": "Korea, Rep.",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 96.89,
+      "oof_predicted_account_ownership_pct": 93.48
+    },
+    "KWT": {
+      "country_iso3": "KWT",
+      "country_name": "Kuwait",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 74.46,
+      "oof_predicted_account_ownership_pct": 97.31
+    },
+    "LAO": {
+      "country_iso3": "LAO",
+      "country_name": "Lao PDR",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 37.65,
+      "oof_predicted_account_ownership_pct": 49.84
+    },
+    "LBN": {
+      "country_iso3": "LBN",
+      "country_name": "Lebanon",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 23.04,
+      "oof_predicted_account_ownership_pct": 51.02
+    },
+    "LBR": {
+      "country_iso3": "LBR",
+      "country_name": "Liberia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 52.21,
+      "oof_predicted_account_ownership_pct": 41.86
+    },
+    "LBY": {
+      "country_iso3": "LBY",
+      "country_name": "Libya",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 33.12,
+      "oof_predicted_account_ownership_pct": 57.76
+    },
+    "LKA": {
+      "country_iso3": "LKA",
+      "country_name": "Sri Lanka",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 81.69,
+      "oof_predicted_account_ownership_pct": 49.82
+    },
+    "LSO": {
+      "country_iso3": "LSO",
+      "country_name": "Lesotho",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 61.57,
+      "oof_predicted_account_ownership_pct": 41.81
+    },
+    "LTU": {
+      "country_iso3": "LTU",
+      "country_name": "Lithuania",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.99,
+      "oof_predicted_account_ownership_pct": 93.5
+    },
+    "LUX": {
+      "country_iso3": "LUX",
+      "country_name": "Luxembourg",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 98.77,
+      "oof_predicted_account_ownership_pct": 96.47
+    },
+    "LVA": {
+      "country_iso3": "LVA",
+      "country_name": "Latvia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 94.97,
+      "oof_predicted_account_ownership_pct": 90.4
+    },
+    "MAR": {
+      "country_iso3": "MAR",
+      "country_name": "Morocco",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 44.39,
+      "oof_predicted_account_ownership_pct": 51.08
+    },
+    "MDA": {
+      "country_iso3": "MDA",
+      "country_name": "Moldova",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 55.54,
+      "oof_predicted_account_ownership_pct": 69.67
+    },
+    "MDG": {
+      "country_iso3": "MDG",
+      "country_name": "Madagascar",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 24.45,
+      "oof_predicted_account_ownership_pct": 41.87
+    },
+    "MDV": {
+      "country_iso3": "MDV",
+      "country_name": "Maldives",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 79.55,
+      "oof_predicted_account_ownership_pct": 69.07
+    },
+    "MEX": {
+      "country_iso3": "MEX",
+      "country_name": "Mexico",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 53.03,
+      "oof_predicted_account_ownership_pct": 73.7
+    },
+    "MKD": {
+      "country_iso3": "MKD",
+      "country_name": "North Macedonia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 84.25,
+      "oof_predicted_account_ownership_pct": 76.21
+    },
+    "MLI": {
+      "country_iso3": "MLI",
+      "country_name": "Mali",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 54.75,
+      "oof_predicted_account_ownership_pct": 46.61
+    },
+    "MLT": {
+      "country_iso3": "MLT",
+      "country_name": "Malta",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 96.56,
+      "oof_predicted_account_ownership_pct": 97.24
+    },
+    "MMR": {
+      "country_iso3": "MMR",
+      "country_name": "Myanmar",
+      "latest_year": 2021,
+      "actual_account_ownership_pct": 47.79,
+      "oof_predicted_account_ownership_pct": 51.83
+    },
+    "MNE": {
+      "country_iso3": "MNE",
+      "country_name": "Montenegro",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 75.41,
+      "oof_predicted_account_ownership_pct": 80.71
+    },
+    "MNG": {
+      "country_iso3": "MNG",
+      "country_name": "Mongolia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.28,
+      "oof_predicted_account_ownership_pct": 63.41
+    },
+    "MOZ": {
+      "country_iso3": "MOZ",
+      "country_name": "Mozambique",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 54.39,
+      "oof_predicted_account_ownership_pct": 35.33
+    },
+    "MRT": {
+      "country_iso3": "MRT",
+      "country_name": "Mauritania",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 27.31,
+      "oof_predicted_account_ownership_pct": 49.5
+    },
+    "MUS": {
+      "country_iso3": "MUS",
+      "country_name": "Mauritius",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 89.6,
+      "oof_predicted_account_ownership_pct": 68.72
+    },
+    "MWI": {
+      "country_iso3": "MWI",
+      "country_name": "Malawi",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 50.37,
+      "oof_predicted_account_ownership_pct": 32.26
+    },
+    "MYS": {
+      "country_iso3": "MYS",
+      "country_name": "Malaysia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 88.69,
+      "oof_predicted_account_ownership_pct": 85.48
+    },
+    "NAM": {
+      "country_iso3": "NAM",
+      "country_name": "Namibia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 72.92,
+      "oof_predicted_account_ownership_pct": 52.85
+    },
+    "NER": {
+      "country_iso3": "NER",
+      "country_name": "Niger",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 14.83,
+      "oof_predicted_account_ownership_pct": 32.35
+    },
+    "NGA": {
+      "country_iso3": "NGA",
+      "country_name": "Nigeria",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 63.26,
+      "oof_predicted_account_ownership_pct": 48.08
+    },
+    "NIC": {
+      "country_iso3": "NIC",
+      "country_name": "Nicaragua",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 23.47,
+      "oof_predicted_account_ownership_pct": 53.21
+    },
+    "NLD": {
+      "country_iso3": "NLD",
+      "country_name": "Netherlands",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 99.17,
+      "oof_predicted_account_ownership_pct": 98.78
+    },
+    "NOR": {
+      "country_iso3": "NOR",
+      "country_name": "Norway",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.56,
+      "oof_predicted_account_ownership_pct": 96.97
+    },
+    "NPL": {
+      "country_iso3": "NPL",
+      "country_name": "Nepal",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 59.99,
+      "oof_predicted_account_ownership_pct": 43.35
+    },
+    "NZL": {
+      "country_iso3": "NZL",
+      "country_name": "New Zealand",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 97.86,
+      "oof_predicted_account_ownership_pct": 97.95
+    },
+    "OMN": {
+      "country_iso3": "OMN",
+      "country_name": "Oman",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 69.54,
+      "oof_predicted_account_ownership_pct": 86.54
+    },
+    "PAK": {
+      "country_iso3": "PAK",
+      "country_name": "Pakistan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 27.3,
+      "oof_predicted_account_ownership_pct": 43.49
+    },
+    "PAN": {
+      "country_iso3": "PAN",
+      "country_name": "Panama",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 64.1,
+      "oof_predicted_account_ownership_pct": 81.45
+    },
+    "PER": {
+      "country_iso3": "PER",
+      "country_name": "Peru",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 59.31,
+      "oof_predicted_account_ownership_pct": 54.19
+    },
+    "PHL": {
+      "country_iso3": "PHL",
+      "country_name": "Philippines",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 50.18,
+      "oof_predicted_account_ownership_pct": 53.92
+    },
+    "POL": {
+      "country_iso3": "POL",
+      "country_name": "Poland",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 86.14,
+      "oof_predicted_account_ownership_pct": 93.54
+    },
+    "PRI": {
+      "country_iso3": "PRI",
+      "country_name": "Puerto Rico (US)",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 69.74,
+      "oof_predicted_account_ownership_pct": 91.24
+    },
+    "PRT": {
+      "country_iso3": "PRT",
+      "country_name": "Portugal",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 91.4,
+      "oof_predicted_account_ownership_pct": 95.61
+    },
+    "PRY": {
+      "country_iso3": "PRY",
+      "country_name": "Paraguay",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 60.92,
+      "oof_predicted_account_ownership_pct": 68.39
+    },
+    "PSE": {
+      "country_iso3": "PSE",
+      "country_name": "West Bank and Gaza",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 39.62,
+      "oof_predicted_account_ownership_pct": 41.15
+    },
+    "QAT": {
+      "country_iso3": "QAT",
+      "country_name": "Qatar",
+      "latest_year": 2011,
+      "actual_account_ownership_pct": 65.88,
+      "oof_predicted_account_ownership_pct": 85.01
+    },
+    "ROU": {
+      "country_iso3": "ROU",
+      "country_name": "Romania",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 71.34,
+      "oof_predicted_account_ownership_pct": 91.13
+    },
+    "RUS": {
+      "country_iso3": "RUS",
+      "country_name": "Russian Federation",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 79.34,
+      "oof_predicted_account_ownership_pct": 92.16
+    },
+    "RWA": {
+      "country_iso3": "RWA",
+      "country_name": "Rwanda",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 50.02,
+      "oof_predicted_account_ownership_pct": 39.96
+    },
+    "SAU": {
+      "country_iso3": "SAU",
+      "country_name": "Saudi Arabia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 78.84,
+      "oof_predicted_account_ownership_pct": 95.34
+    },
+    "SDN": {
+      "country_iso3": "SDN",
+      "country_name": "Sudan",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 15.27,
+      "oof_predicted_account_ownership_pct": 43.06
+    },
+    "SEN": {
+      "country_iso3": "SEN",
+      "country_name": "Senegal",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 76.46,
+      "oof_predicted_account_ownership_pct": 46.51
+    },
+    "SGP": {
+      "country_iso3": "SGP",
+      "country_name": "Singapore",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 97.97,
+      "oof_predicted_account_ownership_pct": 92.5
+    },
+    "SLE": {
+      "country_iso3": "SLE",
+      "country_name": "Sierra Leone",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 38.62,
+      "oof_predicted_account_ownership_pct": 42.98
+    },
+    "SLV": {
+      "country_iso3": "SLV",
+      "country_name": "El Salvador",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 43.4,
+      "oof_predicted_account_ownership_pct": 55.91
+    },
+    "SOM": {
+      "country_iso3": "SOM",
+      "country_name": "Somalia, Fed. Rep.",
+      "latest_year": 2014,
+      "actual_account_ownership_pct": 38.66,
+      "oof_predicted_account_ownership_pct": 11.83
+    },
+    "SRB": {
+      "country_iso3": "SRB",
+      "country_name": "Serbia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 83.25,
+      "oof_predicted_account_ownership_pct": 77.26
+    },
+    "SSD": {
+      "country_iso3": "SSD",
+      "country_name": "South Sudan",
+      "latest_year": 2021,
+      "actual_account_ownership_pct": 5.83,
+      "oof_predicted_account_ownership_pct": 39.3
+    },
+    "SVK": {
+      "country_iso3": "SVK",
+      "country_name": "Slovak Republic",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 92.22,
+      "oof_predicted_account_ownership_pct": 88.14
+    },
+    "SVN": {
+      "country_iso3": "SVN",
+      "country_name": "Slovenia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.75,
+      "oof_predicted_account_ownership_pct": 97.72
+    },
+    "SWE": {
+      "country_iso3": "SWE",
+      "country_name": "Sweden",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 98.57,
+      "oof_predicted_account_ownership_pct": 97.52
+    },
+    "SWZ": {
+      "country_iso3": "SWZ",
+      "country_name": "Eswatini",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 65.12,
+      "oof_predicted_account_ownership_pct": 48.73
+    },
+    "SYR": {
+      "country_iso3": "SYR",
+      "country_name": "Syrian Arab Republic",
+      "latest_year": 2011,
+      "actual_account_ownership_pct": 23.25,
+      "oof_predicted_account_ownership_pct": 36.78
+    },
+    "TCD": {
+      "country_iso3": "TCD",
+      "country_name": "Chad",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 20.9,
+      "oof_predicted_account_ownership_pct": 39.78
+    },
+    "TGO": {
+      "country_iso3": "TGO",
+      "country_name": "Togo",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 57.43,
+      "oof_predicted_account_ownership_pct": 53.88
+    },
+    "THA": {
+      "country_iso3": "THA",
+      "country_name": "Thailand",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 91.82,
+      "oof_predicted_account_ownership_pct": 72.5
+    },
+    "TJK": {
+      "country_iso3": "TJK",
+      "country_name": "Tajikistan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 54.52,
+      "oof_predicted_account_ownership_pct": 41.43
+    },
+    "TKM": {
+      "country_iso3": "TKM",
+      "country_name": "Turkmenistan",
+      "latest_year": 2017,
+      "actual_account_ownership_pct": 40.58,
+      "oof_predicted_account_ownership_pct": 56.42
+    },
+    "TTO": {
+      "country_iso3": "TTO",
+      "country_name": "Trinidad and Tobago",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 74.59,
+      "oof_predicted_account_ownership_pct": 81.3
+    },
+    "TUN": {
+      "country_iso3": "TUN",
+      "country_name": "Tunisia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 37.84,
+      "oof_predicted_account_ownership_pct": 48.91
+    },
+    "TUR": {
+      "country_iso3": "TUR",
+      "country_name": "Turkiye",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 81.55,
+      "oof_predicted_account_ownership_pct": 81.86
+    },
+    "TZA": {
+      "country_iso3": "TZA",
+      "country_name": "Tanzania",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 59.83,
+      "oof_predicted_account_ownership_pct": 50.25
+    },
+    "UGA": {
+      "country_iso3": "UGA",
+      "country_name": "Uganda",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 72.83,
+      "oof_predicted_account_ownership_pct": 21.8
+    },
+    "UKR": {
+      "country_iso3": "UKR",
+      "country_name": "Ukraine",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 87.58,
+      "oof_predicted_account_ownership_pct": 71.16
+    },
+    "URY": {
+      "country_iso3": "URY",
+      "country_name": "Uruguay",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 73.75,
+      "oof_predicted_account_ownership_pct": 81.81
+    },
+    "USA": {
+      "country_iso3": "USA",
+      "country_name": "United States",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 97.02,
+      "oof_predicted_account_ownership_pct": 98.94
+    },
+    "UZB": {
+      "country_iso3": "UZB",
+      "country_name": "Uzbekistan",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 59.66,
+      "oof_predicted_account_ownership_pct": 54.28
+    },
+    "VEN": {
+      "country_iso3": "VEN",
+      "country_name": "Venezuela, RB",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 87.32,
+      "oof_predicted_account_ownership_pct": 53.41
+    },
+    "VNM": {
+      "country_iso3": "VNM",
+      "country_name": "Viet Nam",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 70.55,
+      "oof_predicted_account_ownership_pct": 48.51
+    },
+    "XKX": {
+      "country_iso3": "XKX",
+      "country_name": "Kosovo",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 64.16,
+      "oof_predicted_account_ownership_pct": 59.38
+    },
+    "YEM": {
+      "country_iso3": "YEM",
+      "country_name": "Yemen, Rep.",
+      "latest_year": 2022,
+      "actual_account_ownership_pct": 11.9,
+      "oof_predicted_account_ownership_pct": 55.4
+    },
+    "ZAF": {
+      "country_iso3": "ZAF",
+      "country_name": "South Africa",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 81.13,
+      "oof_predicted_account_ownership_pct": 58.7
+    },
+    "ZMB": {
+      "country_iso3": "ZMB",
+      "country_name": "Zambia",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 72.7,
+      "oof_predicted_account_ownership_pct": 33.66
+    },
+    "ZWE": {
+      "country_iso3": "ZWE",
+      "country_name": "Zimbabwe",
+      "latest_year": 2024,
+      "actual_account_ownership_pct": 49.52,
+      "oof_predicted_account_ownership_pct": 52.95
+    }
+  },
+  "limitations": [
+    "Country-year aggregates (ages 15+) cannot be used to score individual MSMEs or predict loan default.",
+    "Permutation feature importance reflects statistical association across countries, not causation.",
+    "Renewable energy share (EG.FEC.RNEW.ZS) has partial missingness in recent years and is median-imputed inside the pipeline."
+  ]
+}
