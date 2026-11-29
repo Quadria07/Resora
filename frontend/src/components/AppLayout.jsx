@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LayoutDashboard, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, LogOut, Menu, X } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, LogOut, Menu, X, Globe } from 'lucide-react'
 import { useApp } from '../context/AppContext'
+import { SUPPORTED_CURRENCIES } from '../lib/currency'
 import Logo from './Logo'
 
 const ROLE_LABELS = { applicant: 'MSME Applicant', reviewer: 'Financing Reviewer', admin: 'Administrator' }
@@ -31,6 +32,28 @@ function NavList({ user, onGo }) {
   ))
 }
 
+function CurrencySelector() {
+  const { fx, currencyOverride, setDisplayCurrency } = useApp()
+  return (
+    <div className="mb-3 rounded-xl border border-white/10 bg-white/5 p-2.5">
+      <label htmlFor="display-currency" className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <Globe size={12} /> Display currency
+      </label>
+      <select
+        id="display-currency"
+        value={currencyOverride}
+        onChange={(e) => setDisplayCurrency(e.target.value)}
+        className="w-full rounded-lg border border-white/10 bg-navy-900 px-2 py-1.5 text-xs font-semibold text-white"
+      >
+        <option value="AUTO">Auto ({fx.detected_currency || 'USD'})</option>
+        {SUPPORTED_CURRENCIES.map((c) => (
+          <option key={c.code} value={c.code}>{c.code} - {c.label.split(' (')[0]}</option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 export default function AppLayout() {
   const { user, logout, toast } = useApp()
   const [open, setOpen] = useState(false)
@@ -39,6 +62,7 @@ export default function AppLayout() {
   const out = () => { logout(); nav('/') }
   const Profile = () => (
     <div className="border-t border-white/10 pt-4">
+      <CurrencySelector />
       <div className="mb-3 flex items-center gap-3">
         <span className="grid h-9 w-9 place-content-center rounded-full bg-emerald-500/20 font-bold text-emerald-300">{(user.name || 'U')[0].toUpperCase()}</span>
         <div className="min-w-0"><p className="truncate text-sm font-bold text-white">{user.name || user.email}</p><p className="text-xs text-slate-400">{ROLE_LABELS[user.role] || user.role}</p></div>

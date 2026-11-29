@@ -1,15 +1,34 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useApp } from '../context/AppContext'
-import { compare, money, payment, times } from '../lib/finance'
+import { formatCurrency } from '../lib/currency'
+import { compare, payment, times } from '../lib/finance'
 import { Badge, Card, CountUp, Disclaimer, Field, Page, PageHeader } from '../components/ui'
 
 const band = (d) => (d == null ? ['n/a', 'slate'] : d >= 2 ? ['Strong coverage', 'emerald'] : d >= 1.25 ? ['Adequate coverage', 'emerald'] : d >= 1 ? ['Thin coverage', 'amber'] : ['Cash flow does not cover repayments', 'red'])
 
 export default function Dscr() {
   const { assessment: a } = useApp()
-  const { before, after } = compare(a)
-  const [f, setF] = useState({ cash: Math.round(before.cashFlow), existing: a.debtRepayment, loan: a.loanAmount, term: a.term, rate: a.rate, savings: Math.round(after.saved || a.potentialSavings) })
+  const baseEval = a ? compare(a) : null
+  const [f, setF] = useState(() =>
+    a && baseEval
+      ? { cash: Math.round(baseEval.before.cashFlow), existing: a.debtRepayment, loan: a.loanAmount, term: a.term, rate: a.rate, savings: Math.round(baseEval.after.saved || a.potentialSavings) }
+      : { cash: 0, existing: 0, loan: 0, term: 12, rate: 0, savings: 0 }
+  )
+  if (!a) {
+    return (
+      <Page>
+        <PageHeader title="DSCR calculator" subtitle="Submit an assessment first to explore DSCR sensitivity." />
+        <Card className="p-8 text-center">
+          <p className="text-sm text-slate-600">No active assessment selected.</p>
+          <Link to="/app/assessment" className="btn btn-primary mt-4 inline-flex">Create assessment</Link>
+        </Card>
+      </Page>
+    )
+  }
+  const origCcy = a.currency_code || 'NGN'
+  const money = (v) => formatCurrency(v, origCcy, 0)
   const n = (k) => +f[k] || 0
   const pmt = payment(n('loan'), n('rate'), n('term')), service = n('existing') + pmt
   const dBefore = service ? n('cash') / service : null, dAfter = service ? (n('cash') + n('savings')) / service : null

@@ -10,6 +10,17 @@ const DOT = { Good: 'bg-emerald-500', Moderate: 'bg-amber-500', High: 'bg-red-50
 
 export default function Risk() {
   const { assessment: a, benchmarks, mlInsights } = useApp()
+  if (!a) {
+    return (
+      <Page>
+        <PageHeader title="Financial readiness &amp; risk analysis" subtitle="Submit an assessment first to view your readiness scorecard." />
+        <Card className="p-8 text-center">
+          <p className="text-sm text-slate-600">No active assessment selected.</p>
+          <Link to="/app/assessment" className="btn btn-primary mt-4 inline-flex">Create assessment</Link>
+        </Card>
+      </Page>
+    )
+  }
   const { before: m } = compare(a)
   const sc = a.backendDetail?.scorecard
   const displayScore = sc ? sc.score : m.score

@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Building2, Banknote, Leaf, Landmark, Sparkles } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { extractApiError } from '../lib/api'
-import { money, sectors } from '../lib/finance'
+import { formatCurrency } from '../lib/currency'
+import { sectors } from '../lib/finance'
 import { SEED_ASSESSMENT } from '../lib/seed'
 import { Card, Disclaimer, Field, Page, PageHeader } from '../components/ui'
 
@@ -29,16 +30,54 @@ const COUNTRIES = [
   ['MEX', 'Mexico (MEX)'],
 ]
 
+const EMPTY_FORM = {
+  name: '',
+  sector: sectors[0],
+  country_iso3: 'NGA',
+  currency_code: 'NGN',
+  revenue: '',
+  expenses: '',
+  existingDebt: '0',
+  debtRepayment: '0',
+  reserves: '0',
+  fuel: '0',
+  electricity: '0',
+  materials: '0',
+  potentialSavings: '0',
+  loanAmount: '0',
+  term: '12',
+  rate: '0',
+}
+
 export default function Assessment() {
-  const { assessment, submitAssessment, notify } = useApp()
+  const { assessment, assessments, selectAssessment, submitAssessment, updateAssessment, notify } = useApp()
   const nav = useNavigate()
-  const [d, setD] = useState(() => ({
-    country_iso3: 'NGA',
-    currency_code: 'NGN',
-    ...Object.fromEntries(Object.entries(assessment).filter(([k]) => k !== 'targets')),
-  }))
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get('edit')
+
+  const [d, setD] = useState(() =>
+    editId && assessment && assessment.id === editId
+      ? { country_iso3: 'NGA', currency_code: 'NGN', ...Object.fromEntries(Object.entries(assessment).filter(([k]) => k !== 'targets' && k !== 'backendDetail')) }
+      : { ...EMPTY_FORM }
+  )
   const [err, setErr] = useState({})
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (editId && (!assessment || assessment.id !== editId)) {
+      const match = assessments.find((x) => x.id === editId)
+      if (match) {
+        selectAssessment(editId).then((loaded) => {
+          setD({
+            country_iso3: 'NGA',
+            currency_code: 'NGN',
+            ...Object.fromEntries(Object.entries(loaded).filter(([k]) => k !== 'targets' && k !== 'backendDetail')),
+          })
+        })
+      }
+    }
+  }, [editId, assessment, assessments, selectAssessment])
+
   const profit = (+d.revenue || 0) - (+d.expenses || 0)
   const set = (k) => (e) => setD({ ...d, [k]: e.target.value })
 
@@ -59,8 +98,13 @@ export default function Assessment() {
     const out = { ...d }
     SECTIONS.flatMap((s) => s[2]).forEach(([k, , t]) => { if (t === 'number') out[k] = +d[k] })
     try {
-      await submitAssessment(out)
-      notify('Assessment calculated and saved on backend.')
+      if (editId) {
+        await updateAssessment(editId, out)
+        notify('Assessment updated and recalculated on backend.')
+      } else {
+        await submitAssessment(out)
+        notify('Assessment calculated and saved on backend.')
+      }
       nav('/app/risk')
     } catch (apiErr) {
       setErr({ form: extractApiError(apiErr, 'Failed to submit assessment.') })
@@ -72,8 +116,10 @@ export default function Assessment() {
 
   return (
     <Page>
-      <PageHeader title="Business assessment" subtitle="Enter your monthly figures. Everything is checked before it is analysed.">
-        <button type="button" onClick={() => { setD({ country_iso3: 'NGA', currency_code: 'NGN', ...SEED_ASSESSMENT }); setErr({}) }} className="btn btn-ghost"><Sparkles size={16} />Fill with an example</button>
+      <PageHeader title={editId ? 'Edit business assessment' : 'Business assessment'} subtitle="Enter your monthly figures. Everything is validated and calculated by the backend.">
+        {!editId && (
+          <button type="button" onClick={() => { setD({ country_iso3: 'NGA', currency_code: 'NGN', ...SEED_ASSESSMENT }); setErr({}) }} className="btn btn-ghost"><Sparkles size={16} />Fill with an example</button>
+        )}
       </PageHeader>
       <Disclaimer />
       <form noValidate onSubmit={submit} className="grid gap-5">
@@ -89,7 +135,7 @@ export default function Assessment() {
                 <Field key={k} id={k} label={label} error={err[k]} type={type} min={mn} max={mx} step={type === 'number' ? 'any' : undefined} inputMode={type === 'number' ? 'decimal' : undefined} value={d[k] ?? (k === 'currency_code' ? 'NGN' : '')} onChange={set(k)} />
               ))}
               {title === 'Financial information' && (
-                <div className="mb-4"><p className="mb-1 text-sm font-semibold text-slate-700">Monthly profit (calculated)</p><motion.p key={profit} initial={{ scale: 0.95, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className={`rounded-xl px-3.5 py-2.5 font-extrabold tabular-nums ${profit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{money(profit)}</motion.p></div>
+                <div className="mb-4"><p className="mb-1 text-sm font-semibold text-slate-700">Monthly profit (calculated)</p><motion.p key={profit} initial={{ scale: 0.95, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className={`rounded-xl px-3.5 py-2.5 font-extrabold tabular-nums ${profit >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{formatCurrency(profit, d.currency_code || 'NGN', 0)}</motion.p></div>
               )}
             </div>
           </Card>

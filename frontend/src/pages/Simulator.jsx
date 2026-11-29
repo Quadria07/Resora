@@ -1,17 +1,33 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Fuel, Zap, Package, RotateCcw, Save, Wand2 } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useApp } from '../context/AppContext'
-import { evaluate, money, readiness, times } from '../lib/finance'
+import { formatCurrency } from '../lib/currency'
+import { evaluate, readiness, times } from '../lib/finance'
 import { Badge, Card, ChartTip, CountUp, Disclaimer, Page, PageHeader } from '../components/ui'
 
 const ITEMS = [['fuel', 'Fuel', Fuel], ['electricity', 'Electricity', Zap], ['materials', 'Materials', Package]]
 
 export default function Simulator() {
   const { assessment: a, saveScenario, notify } = useApp()
-  const start = a.targets || { fuel: a.fuel, electricity: a.electricity, materials: a.materials }
-  const [t, setT] = useState(start)
+  const [t, setT] = useState(() =>
+    a ? a.targets || { fuel: a.fuel, electricity: a.electricity, materials: a.materials } : { fuel: 0, electricity: 0, materials: 0 }
+  )
+  if (!a) {
+    return (
+      <Page>
+        <PageHeader title="Green savings simulator" subtitle="Submit an assessment first to simulate resource savings." />
+        <Card className="p-8 text-center">
+          <p className="text-sm text-slate-600">No active assessment selected.</p>
+          <Link to="/app/assessment" className="btn btn-primary mt-4 inline-flex">Create assessment</Link>
+        </Card>
+      </Page>
+    )
+  }
+  const origCcy = a.currency_code || 'NGN'
+  const money = (v) => formatCurrency(v, origCcy, 0)
   const before = evaluate(a), after = evaluate(a, t)
   const r0 = readiness(before), r1 = readiness(after)
   const total = a.fuel + a.electricity + a.materials
@@ -44,8 +60,8 @@ export default function Simulator() {
         </Card>
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-4">
-            <Card><p className="text-sm text-slate-500">Monthly savings</p><p className="text-2xl font-extrabold text-emerald-600">GH₵<CountUp to={after.saved} duration={0.5} /></p></Card>
-            <Card><p className="text-sm text-slate-500">Annual savings</p><p className="text-2xl font-extrabold text-emerald-600">GH₵<CountUp to={after.saved * 12} duration={0.5} /></p></Card>
+            <Card><p className="text-sm text-slate-500">Monthly savings</p><p className="text-2xl font-extrabold text-emerald-600"><CountUp to={after.saved} format={money} duration={0.5} /></p></Card>
+            <Card><p className="text-sm text-slate-500">Annual savings</p><p className="text-2xl font-extrabold text-emerald-600"><CountUp to={after.saved * 12} format={money} duration={0.5} /></p></Card>
           </div>
           <Card>
             <table className="w-full"><thead><tr><th className="th" /><th className="th">Before</th><th className="th">After</th></tr></thead><tbody>

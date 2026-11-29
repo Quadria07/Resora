@@ -34,13 +34,13 @@ export default function Audit() {
 
   return (
     <Page>
-      <PageHeader title="Audit logs" subtitle={`SHA-256 hash-chained audit trail for ${assessment.name}.`}>
+      <PageHeader title="Audit logs" subtitle={`SHA-256 hash-chained audit trail for ${assessment?.name || 'selected assessment'}.`}>
         <div className="flex flex-wrap gap-2">
           {assessments.length > 1 && (
             <select
               aria-label="Select assessment audit"
               className="input w-auto bg-white text-sm"
-              value={assessment.id || ''}
+              value={assessment?.id || ''}
               onChange={(e) => selectAssessment(e.target.value)}
             >
               {assessments.map((item) => (

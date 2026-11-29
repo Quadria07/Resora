@@ -1,17 +1,38 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle2, Printer, ClipboardCheck } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { extractApiError } from '../lib/api'
-import { compare, money, readiness, recommendations, times } from '../lib/finance'
+import { formatCurrency } from '../lib/currency'
+import { compare, readiness, recommendations, times } from '../lib/finance'
 import { Badge, Card, Disclaimer, Page, PageHeader, fadeUp, levelTone, stagger } from '../components/ui'
 
 export default function Readiness() {
-  const { assessment: a, user, recordDecision, notify } = useApp()
+  const { assessment: a, user, recordDecision, notify, formatMoney, displayCurrency, fx } = useApp()
   const [decision, setDecision] = useState('RECOMMENDED')
   const [rationale, setRationale] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+
+  if (!a) {
+    return (
+      <Page>
+        <PageHeader title="Financing readiness report" subtitle="Submit an assessment first to view financing readiness." />
+        <Card className="p-8 text-center">
+          <p className="text-sm text-slate-600">No active assessment selected.</p>
+          <Link to="/app/assessment" className="btn btn-primary mt-4 inline-flex">Create assessment</Link>
+        </Card>
+      </Page>
+    )
+  }
+
+  const origCcy = a.currency_code || 'NGN'
+  const cur = (v) => formatCurrency(v, origCcy, 0)
+  const fmtPair = (v) => {
+    const f = formatMoney(v, origCcy)
+    return f.converted ? `${f.primary} (≈ ${f.converted})` : f.primary
+  }
 
   const { before, after } = compare(a)
   const r = readiness(after)
@@ -22,10 +43,10 @@ export default function Readiness() {
   const rows = [
     ['Financial readiness', detail ? `${detail.scorecard.tier} (${detail.screening_score}/100)` : `${before.level} (${before.score}/100)`],
     ['DSCR (Baseline -> Post-Upgrade)', detail ? `${times(detail.dscr_baseline != null ? Number(detail.dscr_baseline) : null)} -> ${times(detail.dscr_post_base != null ? Number(detail.dscr_post_base) : null)}` : `${times(before.dscr)} -> ${times(after.dscr)}`],
-    ['Monthly cash flow', money(before.cashFlow) + (after.saved ? ' -> ' + money(after.cashFlow) : '')],
-    ['Estimated monthly savings', detail ? money(detail.total_monthly_savings_minor / 100) : money(after.saved || a.potentialSavings)],
-    ['Loan requested', `${money(a.loanAmount)} over ${a.term} months at ${a.rate}%`],
-    ['Estimated loan repayment', detail ? money(detail.proposed_monthly_debt_service_minor / 100) + ' a month' : money(before.loanPayment) + ' a month'],
+    ['Monthly cash flow', fmtPair(before.cashFlow)],
+    ['Estimated monthly savings', detail ? fmtPair(detail.total_monthly_savings_minor / 100) : fmtPair(after.saved || a.potentialSavings)],
+    ['Loan requested', `${fmtPair(a.loanAmount)} over ${a.term} months at ${a.rate}%`],
+    ['Estimated loan repayment', detail ? fmtPair(detail.proposed_monthly_debt_service_minor / 100) + ' / month' : fmtPair(before.loanPayment) + ' / month'],
   ]
 
   const submitReview = async (e) => {
@@ -63,6 +84,7 @@ export default function Readiness() {
 
       <Disclaimer>
         This report is an assessment, not a bank lending decision. A lender will apply its own criteria.
+        {displayCurrency !== origCcy && fx.available ? ` Indicative ${displayCurrency} equivalents shown alongside authoritative ${origCcy} figures.` : ''}
       </Disclaimer>
 
       <Card className="mb-5">
@@ -109,7 +131,7 @@ export default function Readiness() {
                   <tr key={s.scenario_name}>
                     <td className="td font-semibold">{s.scenario_name}</td>
                     <td className="td text-xs text-slate-500">{s.efficiency_realization_pct}% savings, +{s.opex_stress_pct}% OpEx</td>
-                    <td className="td text-right font-bold tabular-nums">{money(s.total_monthly_savings_minor / 100)}</td>
+                    <td className="td text-right font-bold tabular-nums">{cur(s.total_monthly_savings_minor / 100)}</td>
                     <td className="td text-right font-bold tabular-nums">{times(s.dscr_post != null ? Number(s.dscr_post) : null)}</td>
                   </tr>
                 ))}

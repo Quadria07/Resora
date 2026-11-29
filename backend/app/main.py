@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes_assessments import router as assessments_router
 from app.api.routes_auth import router as auth_router
 from app.api.routes_benchmarks import router as benchmarks_router
+from app.api.routes_fx import router as fx_router
 from app.api.routes_ml import router as ml_router
 from app.core.config import get_settings
 from app.db.seed import seed_demo_data
@@ -44,6 +45,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(assessments_router)
 app.include_router(benchmarks_router)
+app.include_router(fx_router)
 app.include_router(ml_router)
 
 

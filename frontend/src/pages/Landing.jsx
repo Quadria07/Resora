@@ -106,7 +106,7 @@ export default function Landing() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-3xl font-extrabold text-white md:text-4xl">Cut costs. Strengthen repayment capacity.</h2>
-            <p className="mt-4 max-w-lg text-slate-400">Efficiency upgrades lower operating costs. VerdantCredit turns those savings into the cash flow evidence lenders look for.</p>
+            <p className="mt-4 max-w-lg text-slate-400">Efficiency upgrades lower operating costs. ResoraCredit turns those savings into the cash flow evidence lenders look for.</p>
             <Link to={user ? '/app' : '/register'} className="btn btn-primary mt-6 px-6 py-3">Start free <ArrowRight size={18} /></Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -127,7 +127,7 @@ export default function Landing() {
 
       <footer className="border-t border-white/10 px-5 py-10">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row">
-          <Logo /><p className="text-center">VerdantCredit gives decision support only. It does not approve loans or guarantee financing.</p>
+          <Logo /><p className="text-center">ResoraCredit gives decision support only. It does not approve loans or guarantee financing.</p>
         </div>
       </footer>
     </div>

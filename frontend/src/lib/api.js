@@ -17,6 +17,17 @@ http.interceptors.request.use((config) => {
   return config
 })
 
+http.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err?.response?.status === 401 && !err?.config?.url?.includes('/auth/login')) {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem('resora_user')
+    }
+    return Promise.reject(err)
+  }
+)
+
 export function saveToken(token) {
   if (token) localStorage.setItem(TOKEN_KEY, token)
   else localStorage.removeItem(TOKEN_KEY)
@@ -98,6 +109,12 @@ export const apiClient = {
   getInclusionInsights: async (iso3) => {
     const { data } = await http.get('/api/v1/ml/inclusion-insights', {
       params: iso3 ? { country_iso3: iso3 } : undefined,
+    })
+    return data
+  },
+  getFxRates: async (countryHint) => {
+    const { data } = await http.get('/api/v1/fx/rates', {
+      params: countryHint ? { country_hint: countryHint } : undefined,
     })
     return data
   },

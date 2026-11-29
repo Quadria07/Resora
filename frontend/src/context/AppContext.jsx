@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { SEED_ASSESSMENT } from '../lib/seed'
 import {
   apiClient,
   extractApiError,
@@ -8,11 +7,17 @@ import {
   saveToken,
   toBackendAssessmentPayload,
 } from '../lib/api'
+import {
+  convertCurrency,
+  detectBrowserCountryHint,
+  formatCurrency,
+} from '../lib/currency'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
 const USER_KEY = 'resora_user'
+const PREF_CCY_KEY = 'resora_display_currency'
 
 function loadStoredUser() {
   try {
@@ -32,17 +37,64 @@ function loadStoredUser() {
 export function AppProvider({ children }) {
   const [user, setUser] = useState(() => (getToken() ? loadStoredUser() : null))
   const [assessments, setAssessments] = useState([])
-  const [assessment, setAssessment] = useState(SEED_ASSESSMENT)
+  const [assessment, setAssessment] = useState(null)
   const [audit, setAudit] = useState([])
   const [benchmarks, setBenchmarks] = useState(null)
   const [mlInsights, setMlInsights] = useState(null)
   const [loading, setLoading] = useState(false)
   const [toast, setToast] = useState('')
 
+  const [fx, setFx] = useState({
+    available: false,
+    rates: {},
+    detected_country: 'US',
+    detected_currency: 'USD',
+    source: '',
+    updated_at: null,
+    message: null,
+  })
+  const [currencyOverride, setCurrencyOverride] = useState(
+    () => localStorage.getItem(PREF_CCY_KEY) || 'AUTO'
+  )
+
+  const displayCurrency =
+    currencyOverride === 'AUTO'
+      ? fx.detected_currency || 'USD'
+      : currencyOverride
+
+  const setDisplayCurrency = useCallback((code) => {
+    const next = code || 'AUTO'
+    setCurrencyOverride(next)
+    if (next === 'AUTO') localStorage.removeItem(PREF_CCY_KEY)
+    else localStorage.setItem(PREF_CCY_KEY, next)
+  }, [])
+
   const notify = useCallback((m) => {
     setToast(m)
     setTimeout(() => setToast(''), 3200)
   }, [])
+
+  const refreshFx = useCallback(async (hintOverride) => {
+    try {
+      const hint = hintOverride || detectBrowserCountryHint()
+      const data = await apiClient.getFxRates(hint)
+      setFx(data)
+      return data
+    } catch {
+      setFx((prev) => ({
+        ...prev,
+        available: false,
+        rates: {},
+        message:
+          'Live exchange rates are temporarily unavailable. Showing original assessment currency.',
+      }))
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshFx()
+  }, [refreshFx])
 
   const loadContextualData = useCallback(async (countryIso3, assessmentId, role) => {
     try {
@@ -65,6 +117,15 @@ export function AppProvider({ children }) {
     }
   }, [])
 
+  const logout = useCallback(() => {
+    saveToken(null)
+    localStorage.removeItem(USER_KEY)
+    setUser(null)
+    setAssessments([])
+    setAudit([])
+    setAssessment(null)
+  }, [])
+
   const refreshAssessments = useCallback(
     async (activeUser) => {
       const u = activeUser || user
@@ -78,14 +139,21 @@ export function AppProvider({ children }) {
           const mapped = fromBackendAssessment(detail)
           setAssessment(mapped)
           await loadContextualData(detail.country_iso3, detail.id, u.role)
+        } else {
+          setAssessment(null)
         }
       } catch (err) {
-        notify(extractApiError(err, 'Could not load assessments from backend.'))
+        if (err?.response?.status === 401) {
+          logout()
+          notify('Session expired. Please log in again.')
+        } else {
+          notify(extractApiError(err, 'Could not load assessments from backend.'))
+        }
       } finally {
         setLoading(false)
       }
     },
-    [user, loadContextualData, notify]
+    [user, loadContextualData, notify, logout]
   )
 
   useEffect(() => {
@@ -123,18 +191,18 @@ export function AppProvider({ children }) {
     return u
   }
 
-  const logout = () => {
-    saveToken(null)
-    localStorage.removeItem(USER_KEY)
-    setUser(null)
-    setAssessments([])
-    setAudit([])
-    setAssessment(SEED_ASSESSMENT)
-  }
-
   const submitAssessment = async (form) => {
     const payload = toBackendAssessmentPayload(form)
     const detail = await apiClient.createAssessment(payload)
+    const mapped = fromBackendAssessment(detail)
+    setAssessment(mapped)
+    await refreshAssessments(user)
+    return mapped
+  }
+
+  const updateAssessment = async (id, form) => {
+    const payload = toBackendAssessmentPayload(form)
+    const detail = await apiClient.updateAssessment(id, payload)
     const mapped = fromBackendAssessment(detail)
     setAssessment(mapped)
     await refreshAssessments(user)
@@ -149,11 +217,32 @@ export function AppProvider({ children }) {
   }
 
   const saveScenario = (targets, detail) => {
-    setAssessment((prev) => ({ ...prev, targets }))
+    setAssessment((prev) => (prev ? { ...prev, targets } : prev))
     if (detail) notify(detail)
   }
 
-  const logEvent = () => {}
+  const formatMoney = useCallback(
+    (amountMajor, sourceCurrency, decimals = 0) => {
+      const origCode = (sourceCurrency || assessment?.currency_code || 'NGN').toUpperCase()
+      const primary = formatCurrency(amountMajor, origCode, decimals)
+      if (displayCurrency === origCode) {
+        return { primary, converted: null, rate: null }
+      }
+      if (!fx.available) {
+        return { primary, converted: null, rate: null }
+      }
+      const conv = convertCurrency(amountMajor, origCode, displayCurrency, fx.rates)
+      if (!conv) return { primary, converted: null, rate: null }
+      return {
+        primary,
+        converted: formatCurrency(conv.amount, displayCurrency, decimals),
+        rate: conv.rate,
+        from: origCode,
+        to: displayCurrency,
+      }
+    },
+    [assessment?.currency_code, displayCurrency, fx.available, fx.rates]
+  )
 
   return (
     <Ctx.Provider
@@ -165,15 +254,21 @@ export function AppProvider({ children }) {
         benchmarks,
         mlInsights,
         loading,
+        fx,
+        currencyOverride,
+        displayCurrency,
+        setDisplayCurrency,
+        refreshFx,
+        formatMoney,
         login,
         register,
         logout,
         refreshAssessments,
         selectAssessment,
         submitAssessment,
+        updateAssessment,
         recordDecision,
         saveScenario,
-        logEvent,
         notify,
         toast,
       }}
