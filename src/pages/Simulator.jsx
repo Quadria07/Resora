@@ -1,0 +1,65 @@
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { Fuel, Zap, Package, RotateCcw, Save, Wand2 } from 'lucide-react'
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useApp } from '../context/AppContext'
+import { evaluate, money, readiness, times } from '../lib/finance'
+import { Badge, Card, ChartTip, CountUp, Disclaimer, Page, PageHeader } from '../components/ui'
+
+const ITEMS = [['fuel', 'Fuel', Fuel], ['electricity', 'Electricity', Zap], ['materials', 'Materials', Package]]
+
+export default function Simulator() {
+  const { assessment: a, saveScenario, notify } = useApp()
+  const start = a.targets || { fuel: a.fuel, electricity: a.electricity, materials: a.materials }
+  const [t, setT] = useState(start)
+  const before = evaluate(a), after = evaluate(a, t)
+  const r0 = readiness(before), r1 = readiness(after)
+  const total = a.fuel + a.electricity + a.materials
+  const applyEstimate = () => { const k = total ? Math.min(1, a.potentialSavings / total) : 0; setT({ fuel: Math.round(a.fuel * (1 - k)), electricity: Math.round(a.electricity * (1 - k)), materials: Math.round(a.materials * (1 - k)) }) }
+  const proj = Array.from({ length: 12 }, (_, i) => ({ name: 'M' + (i + 1), Savings: Math.round(after.saved * (i + 1)) }))
+  const save = () => { saveScenario(t, `Saving ${money(after.saved)} a month, DSCR ${times(after.dscr)}`); notify('Scenario saved. Dashboard and readiness report updated.') }
+
+  return (
+    <Page>
+      <PageHeader title="Green savings simulator" subtitle="Move the sliders to set what you expect to spend after efficiency upgrades. Results update instantly." />
+      <Disclaimer>Savings are your own estimates, not guaranteed outcomes. Check supplier quotes before relying on them.</Disclaimer>
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
+        <Card>
+          <h3 className="mb-4 font-extrabold">Expected monthly spend</h3>
+          {ITEMS.map(([k, label, Icon]) => (
+            <div key={k} className="mb-5">
+              <div className="mb-1.5 flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2 font-semibold"><Icon size={16} className="text-emerald-600" />{label}</span>
+                <span className="tabular-nums"><s className="text-slate-400">{money(a[k])}</s> <b className="text-emerald-700">{money(t[k])}</b></span>
+              </div>
+              <input type="range" min="0" max={a[k]} step="10" value={t[k]} aria-label={`${label} expected monthly spend`} onChange={(e) => setT({ ...t, [k]: +e.target.value })} className="h-2 w-full cursor-pointer accent-emerald-500" />
+              <p className="mt-1 text-xs text-slate-500">Saving {money(a[k] - t[k])} a month</p>
+            </div>
+          ))}
+          <div className="flex flex-wrap gap-2">
+            <button onClick={applyEstimate} className="btn btn-outline"><Wand2 size={15} />Use my estimate</button>
+            <button onClick={() => setT({ fuel: a.fuel, electricity: a.electricity, materials: a.materials })} className="btn btn-outline"><RotateCcw size={15} />Reset</button>
+            <button onClick={save} className="btn btn-primary"><Save size={15} />Save scenario</button>
+          </div>
+        </Card>
+        <div className="grid gap-5">
+          <div className="grid grid-cols-2 gap-4">
+            <Card><p className="text-sm text-slate-500">Monthly savings</p><p className="text-2xl font-extrabold text-emerald-600">GH₵<CountUp to={after.saved} duration={0.5} /></p></Card>
+            <Card><p className="text-sm text-slate-500">Annual savings</p><p className="text-2xl font-extrabold text-emerald-600">GH₵<CountUp to={after.saved * 12} duration={0.5} /></p></Card>
+          </div>
+          <Card>
+            <table className="w-full"><thead><tr><th className="th" /><th className="th">Before</th><th className="th">After</th></tr></thead><tbody>
+              <tr><td className="td font-semibold">Monthly cash flow</td><td className="td tabular-nums">{money(before.cashFlow)}</td><td className="td font-bold tabular-nums text-emerald-700">{money(after.cashFlow)}</td></tr>
+              <tr><td className="td font-semibold">DSCR</td><td className="td tabular-nums">{times(before.dscr)}</td><td className="td font-bold tabular-nums text-emerald-700">{times(after.dscr)}</td></tr>
+              <tr><td className="td font-semibold">Financing readiness</td><td className="td"><Badge tone={r0.tone}>{r0.label}</Badge></td><td className="td"><motion.span key={r1.label} initial={{ scale: 0.8 }} animate={{ scale: 1 }} className="inline-block"><Badge tone={r1.tone}>{r1.label}</Badge></motion.span></td></tr>
+            </tbody></table>
+          </Card>
+          <Card>
+            <h3 className="mb-2 font-extrabold">Cumulative savings over 12 months</h3>
+            <div className="h-44"><ResponsiveContainer><AreaChart data={proj}><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#10b981" stopOpacity={0.5} /><stop offset="100%" stopColor="#10b981" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" /><XAxis dataKey="name" tickLine={false} axisLine={false} /><YAxis tickFormatter={(v) => v / 1000 + 'k'} tickLine={false} axisLine={false} width={40} /><Tooltip content={<ChartTip fmt={(v) => money(v)} />} /><Area type="monotone" dataKey="Savings" stroke="#10b981" strokeWidth={3} fill="url(#sg)" isAnimationActive={false} /></AreaChart></ResponsiveContainer></div>
+          </Card>
+        </div>
+      </div>
+    </Page>
+  )
+}
