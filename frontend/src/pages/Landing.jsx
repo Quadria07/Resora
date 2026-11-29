@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Menu, X, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, ShieldCheck, TrendingUp, Banknote, Zap } from 'lucide-react'
 import { useApp } from '../context/AppContext'
+import { formatCurrency } from '../lib/currency'
 import Logo from '../components/Logo'
 import { CountUp, fadeUp, stagger } from '../components/ui'
 
@@ -17,7 +18,8 @@ const FEATURES = [
 const STEPS = [['Tell us about your business', 'Share revenue, expenses, debts and what you spend on fuel, power and materials.'], ['See your financial health', 'Get a risk level, cash flow and debt service coverage in seconds.'], ['Simulate green savings', 'Test cost cuts and see how they improve your ability to repay.']]
 
 export default function Landing() {
-  const { user } = useApp()
+  const { user, displayCurrency } = useApp()
+  const fmt = (v) => formatCurrency(v, displayCurrency || 'NGN', 0)
   const [open, setOpen] = useState(false)
   const links = [['#how', 'How it works'], ['#features', 'Features'], ['#benefits', 'Benefits']]
   const cta = user ? <Link to="/app" className="btn btn-primary">Open dashboard</Link> : <><Link to="/login" className="btn btn-ghost">Log in</Link><Link to="/register" className="btn btn-primary">Get started</Link></>
@@ -59,14 +61,14 @@ export default function Landing() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 40, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.8, delay: 0.3, ease: [0.2, 0.8, 0.2, 1] }} className="relative">
-            <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="rounded-3xl bg-white p-6 text-slate-900 shadow-2xl shadow-emerald-900/30">
-              <div className="mb-4 flex items-center justify-between"><p className="font-extrabold">Accra Fresh Foods</p><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">Moderate risk</span></div>
+            <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="rounded-3xl border border-slate-200/80 bg-white p-6 text-slate-900 shadow-2xl shadow-emerald-950/30">
+              <div className="mb-4 flex items-center justify-between"><p className="font-extrabold">Illustrative MSME Example</p><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">Sample profile</span></div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Monthly revenue</p><p className="text-xl font-extrabold">GH₵<CountUp to={25000} /></p></div>
-                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Cash flow</p><p className="text-xl font-extrabold">GH₵<CountUp to={6000} /></p></div>
+                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Monthly revenue</p><p className="text-xl font-extrabold tabular-nums"><CountUp to={25000} format={fmt} /></p></div>
+                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Cash flow</p><p className="text-xl font-extrabold tabular-nums"><CountUp to={6000} format={fmt} /></p></div>
               </div>
               <div className="mt-4 rounded-xl bg-navy-900 p-4 text-white">
-                <div className="flex items-end justify-between"><div><p className="text-xs text-slate-400">DSCR with green savings</p><p className="text-3xl font-extrabold text-emerald-400"><CountUp to={2.22} format={(v) => v.toFixed(2) + 'x'} /></p></div><p className="text-sm text-slate-400">from 1.96x (GH₵800 saved a month)</p></div>
+                <div className="flex items-end justify-between gap-2"><div><p className="text-xs text-slate-400">DSCR with green savings</p><p className="text-3xl font-extrabold tabular-nums text-emerald-400"><CountUp to={2.22} format={(v) => v.toFixed(2) + 'x'} /></p></div><p className="text-xs text-slate-300">from 1.96x ({fmt(800)}/mo saved)</p></div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><motion.div initial={{ width: 0 }} animate={{ width: '74%' }} transition={{ duration: 1.6, delay: 0.8 }} className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" /></div>
               </div>
             </motion.div>
@@ -110,7 +112,7 @@ export default function Landing() {
             <Link to={user ? '/app' : '/register'} className="btn btn-primary mt-6 px-6 py-3">Start free <ArrowRight size={18} /></Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            {[[TrendingUp, 'Better coverage', 'See DSCR before and after savings'], [Banknote, 'Real savings', 'Monthly and yearly figures in cedis'], [ShieldCheck, 'Transparent', 'Every score shows its reasons'], [ScrollText, 'Accountable', 'Audit log of key actions']].map(([Icon, t, d], i) => (
+            {[[TrendingUp, 'Better coverage', 'See DSCR before and after savings'], [Banknote, 'Real savings', 'Monthly and yearly figures in your local currency'], [ShieldCheck, 'Transparent', 'Every score shows its reasons'], [ScrollText, 'Accountable', 'Audit log of key actions']].map(([Icon, t, d], i) => (
               <motion.div key={t} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="rounded-2xl border border-white/10 bg-white/5 p-5"><Icon className="mb-3 text-emerald-400" /><p className="font-bold text-white">{t}</p><p className="mt-1 text-xs text-slate-400">{d}</p></motion.div>
             ))}
           </div>
@@ -120,8 +122,8 @@ export default function Landing() {
       <section className="px-5 pb-20">
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto max-w-4xl rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-10 text-center text-navy-950 shadow-2xl shadow-emerald-900/40">
           <h2 className="text-3xl font-extrabold md:text-4xl">Ready to see your financing readiness?</h2>
-          <p className="mx-auto mt-3 max-w-xl font-medium opacity-80">Create an account or try a demo login and run your first assessment.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3"><Link to={user ? '/app/assessment' : '/register'} className="btn bg-navy-950 text-white hover:bg-navy-800">Assess my business</Link><Link to="/login" className="btn border border-navy-950/30 hover:bg-white/20">Try a demo login</Link></div>
+          <p className="mx-auto mt-3 max-w-xl font-medium opacity-80">Create an MSME account or sign in to your assessment workspace.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3"><Link to={user ? '/app/assessment' : '/register'} className="btn bg-navy-950 text-white hover:bg-navy-800">Get started</Link><Link to="/login" className="btn border border-navy-950/30 hover:bg-white/20">Sign in</Link></div>
         </motion.div>
       </section>
 

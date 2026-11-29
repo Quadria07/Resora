@@ -39,17 +39,17 @@ export default function Dscr() {
   return (
     <Page>
       <PageHeader title="DSCR calculator" subtitle="Debt service coverage ratio: how many times your cash flow covers your loan repayments." />
-      <Disclaimer>For this prototype: DSCR = monthly cash available for debt service ÷ total monthly debt payments (existing repayments plus the new loan). Cash available is revenue minus operating expenses.</Disclaimer>
+      <Disclaimer>DSCR Formula: monthly cash available for debt service / total monthly debt payments (existing repayments plus the new loan). Cash available is revenue minus operating expenses.</Disclaimer>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <h3 className="mb-4 font-extrabold">Inputs</h3>
+          <h3 className="mb-4 font-extrabold">Inputs ({origCcy})</h3>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <Field id="cash" label="Monthly cash available (GH₵)" type="number" min="0" value={f.cash} onChange={set('cash')} />
-            <Field id="existing" label="Existing monthly repayments (GH₵)" type="number" min="0" value={f.existing} onChange={set('existing')} />
-            <Field id="loan" label="New loan amount (GH₵)" type="number" min="0" value={f.loan} onChange={set('loan')} />
+            <Field id="cash" label={`Monthly cash available (${origCcy})`} type="number" min="0" value={f.cash} onChange={set('cash')} />
+            <Field id="existing" label={`Existing monthly repayments (${origCcy})`} type="number" min="0" value={f.existing} onChange={set('existing')} />
+            <Field id="loan" label={`New loan amount (${origCcy})`} type="number" min="0" value={f.loan} onChange={set('loan')} />
             <Field id="term" label="Term (months)" type="number" min="1" value={f.term} onChange={set('term')} />
             <Field id="rate" label="Annual interest rate (%)" type="number" min="0" value={f.rate} onChange={set('rate')} />
-            <Field id="savings" label="Monthly green savings (GH₵)" type="number" min="0" value={f.savings} onChange={set('savings')} />
+            <Field id="savings" label={`Monthly green savings (${origCcy})`} type="number" min="0" value={f.savings} onChange={set('savings')} />
           </div>
           <p className="text-xs text-slate-500">Starts from your latest assessment. Change any value to test a different loan.</p>
         </Card>

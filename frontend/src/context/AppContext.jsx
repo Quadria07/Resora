@@ -9,7 +9,7 @@ import {
 } from '../lib/api'
 import {
   convertCurrency,
-  detectBrowserCountryHint,
+  detectBrowserTimezone,
   formatCurrency,
 } from '../lib/currency'
 
@@ -76,8 +76,8 @@ export function AppProvider({ children }) {
 
   const refreshFx = useCallback(async (hintOverride) => {
     try {
-      const hint = hintOverride || detectBrowserCountryHint()
-      const data = await apiClient.getFxRates(hint)
+      const tz = detectBrowserTimezone()
+      const data = await apiClient.getFxRates(hintOverride || undefined, tz)
       setFx(data)
       return data
     } catch {

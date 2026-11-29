@@ -19,7 +19,7 @@ export const PageHeader = ({ title, subtitle, children }) => (
 )
 
 export const Card = ({ children, className = '', hover, ...p }) => (
-  <motion.div variants={fadeUp} whileHover={hover ? { y: -4 } : undefined} className={`rounded-2xl bg-white p-5 text-slate-900 shadow-lg shadow-black/10 ${className}`} {...p}>{children}</motion.div>
+  <motion.div variants={fadeUp} whileHover={hover ? { y: -3 } : undefined} className={`rounded-2xl border border-slate-200/80 bg-white p-5 text-slate-900 shadow-[0_8px_28px_rgb(6,15,30,0.12)] transition-shadow sm:p-6 ${hover ? 'hover:shadow-[0_12px_36px_rgb(6,15,30,0.18)]' : ''} ${className}`} {...p}>{children}</motion.div>
 )
 
 export const Disclaimer = ({ children }) => (

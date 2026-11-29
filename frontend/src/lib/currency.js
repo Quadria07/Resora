@@ -38,22 +38,24 @@ const CURRENCY_LOCALES = {
   BRL: 'pt-BR',
 }
 
-export function detectBrowserCountryHint() {
-  if (typeof window === 'undefined') return 'US'
+export function detectBrowserTimezone() {
+  if (typeof window === 'undefined') return null
   try {
-    const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
-    for (const tag of langs) {
-      if (tag && tag.includes('-')) {
-        const region = tag.split('-').pop().toUpperCase()
-        if (region.length === 2) return region
-      }
-    }
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null
+  } catch {
+    return null
+  }
+}
+
+export function detectBrowserCountryHint() {
+  if (typeof window === 'undefined') return null
+  try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
     if (tz && TIMEZONE_TO_COUNTRY[tz]) return TIMEZONE_TO_COUNTRY[tz]
   } catch {
     // ignore browser API errors
   }
-  return 'US'
+  return null
 }
 
 export function formatCurrency(amountMajor, currencyCode = 'USD', decimals = 0) {

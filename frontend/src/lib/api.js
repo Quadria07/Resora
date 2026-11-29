@@ -112,10 +112,11 @@ export const apiClient = {
     })
     return data
   },
-  getFxRates: async (countryHint) => {
-    const { data } = await http.get('/api/v1/fx/rates', {
-      params: countryHint ? { country_hint: countryHint } : undefined,
-    })
+  getFxRates: async (countryHint, tz) => {
+    const params = {}
+    if (countryHint) params.country_hint = countryHint
+    if (tz) params.tz = tz
+    const { data } = await http.get('/api/v1/fx/rates', { params })
     return data
   },
 }
