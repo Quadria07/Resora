@@ -11,6 +11,8 @@ from app.schemas.assessment import (
     AuditEventResponse,
     ReviewDecisionRequest,
     ReviewDecisionResponse,
+    SavedScenarioCreate,
+    SavedScenarioResponse,
 )
 from app.schemas.common import AssessmentStatus
 from app.services import assessment_service
@@ -51,6 +53,18 @@ def get_assessment(
     return assessment_service.get_assessment_detail(db, current_user, assessment_id)
 
 
+@router.put("/{assessment_id}", response_model=AssessmentDetail)
+def update_assessment(
+    assessment_id: str,
+    payload: AssessmentCreateRequest,
+    current_user: User = Depends(require_roles("applicant", "admin")),
+    db: Session = Depends(get_db),
+) -> AssessmentDetail:
+    return assessment_service.update_assessment(
+        db, current_user, assessment_id, payload
+    )
+
+
 @router.post(
     "/{assessment_id}/decisions",
     response_model=ReviewDecisionResponse,
@@ -74,4 +88,29 @@ def get_audit_log(
     db: Session = Depends(get_db),
 ) -> list[AuditEventResponse]:
     return assessment_service.get_assessment_audit_log(db, assessment_id)
+
+
+@router.post(
+    "/{assessment_id}/scenarios",
+    response_model=SavedScenarioResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def save_scenario(
+    assessment_id: str,
+    payload: SavedScenarioCreate,
+    current_user: User = Depends(require_roles("applicant", "admin")),
+    db: Session = Depends(get_db),
+) -> SavedScenarioResponse:
+    return assessment_service.save_simulator_scenario(
+        db, current_user, assessment_id, payload
+    )
+
+
+@router.get("/{assessment_id}/scenarios", response_model=list[SavedScenarioResponse])
+def list_scenarios(
+    assessment_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[SavedScenarioResponse]:
+    return assessment_service.list_saved_scenarios(db, current_user, assessment_id)
 

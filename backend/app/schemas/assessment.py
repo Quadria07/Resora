@@ -28,11 +28,12 @@ class AssessmentCreateRequest(StrictSchema):
     currency_code: str = Field(min_length=3, max_length=3, pattern=r"^[A-Z]{3}$")
     monthly_revenue_minor: int = Field(ge=0)
     monthly_opex_minor: int = Field(ge=0)
-    existing_monthly_debt_service_minor: int = Field(ge=0)
-    existing_total_debt_minor: int = Field(ge=0)
-    proposed_financing_amount_minor: int = Field(ge=0)
-    annual_interest_rate_pct: Decimal = Field(ge=0, le=100)
-    tenor_months: int = Field(ge=3, le=120)
+    existing_monthly_debt_service_minor: int = Field(default=0, ge=0)
+    existing_total_debt_minor: int = Field(default=0, ge=0)
+    cash_reserves_minor: int = Field(default=0, ge=0)
+    proposed_financing_amount_minor: int = Field(default=0, ge=0)
+    annual_interest_rate_pct: Decimal = Field(default=Decimal(0), ge=0, le=100)
+    tenor_months: int = Field(default=12, ge=3, le=120)
     resource_items: list[ResourceItemCreate] = Field(min_length=1, max_length=10)
 
 
@@ -88,6 +89,7 @@ class AssessmentDetail(AssessmentSummary):
     monthly_opex_minor: int
     existing_monthly_debt_service_minor: int
     existing_total_debt_minor: int
+    cash_reserves_minor: int = 0
     proposed_financing_amount_minor: int
     annual_interest_rate_pct: Decimal
     tenor_months: int
@@ -136,4 +138,34 @@ class OutageBenchmarkResponse(StrictSchema):
     value: Decimal
     provenance: ProvenanceTag = "BENCHMARK_CONTEXT"
     source_attribution: str
+
+
+class CountryBenchmarksResponse(StrictSchema):
+    country_iso3: str
+    available: bool
+    message: str | None = None
+    indicators: list[OutageBenchmarkResponse]
+    provenance: ProvenanceTag = "BENCHMARK_CONTEXT"
+    source_attribution: str
+
+
+class SavedScenarioCreate(StrictSchema):
+    fuel_spend_minor: int = Field(ge=0)
+    electricity_spend_minor: int = Field(ge=0)
+    materials_spend_minor: int = Field(ge=0)
+    note: str = Field(default="", max_length=255)
+
+
+class SavedScenarioResponse(StrictSchema):
+    id: str
+    assessment_id: str
+    user_id: str
+    fuel_spend_minor: int
+    electricity_spend_minor: int
+    materials_spend_minor: int
+    monthly_savings_minor: int
+    annual_savings_minor: int
+    dscr_post: Decimal | None
+    note: str
+    created_at: datetime
 

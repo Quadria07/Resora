@@ -1,0 +1,17 @@
+[Unit]
+Description=Resora Cloudflare Quick Tunnel
+After=network-online.target nginx.service resora-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:80
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
