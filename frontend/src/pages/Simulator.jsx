@@ -1,28 +1,45 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Fuel, Zap, Package, RotateCcw, Save, Wand2 } from 'lucide-react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useApp } from '../context/AppContext'
+import { extractApiError } from '../lib/api'
 import { formatCurrency } from '../lib/currency'
 import { evaluate, readiness, times } from '../lib/finance'
 import { Badge, Card, ChartTip, CountUp, Disclaimer, Page, PageHeader } from '../components/ui'
 
 const ITEMS = [['fuel', 'Fuel', Fuel], ['electricity', 'Electricity', Zap], ['materials', 'Materials', Package]]
 
-export default function Simulator() {
-  const { assessment: a, saveScenario, notify } = useApp()
-  const [t, setT] = useState(() => {
-    if (!a) return { fuel: 0, electricity: 0, materials: 0 }
-    if (a.targets) return a.targets
-    const totalRes = a.fuel + a.electricity + a.materials
-    const ratio = totalRes > 0 ? Math.min(0.8, (a.potentialSavings || 0) / totalRes) : 0
+function initialTargets(a, savedScenarios) {
+  if (!a) return { fuel: 0, electricity: 0, materials: 0 }
+  if (savedScenarios && savedScenarios.length > 0) {
+    const latest = savedScenarios[0]
     return {
-      fuel: Math.round(a.fuel * (1 - ratio)),
-      electricity: Math.round(a.electricity * (1 - ratio)),
-      materials: Math.round(a.materials * (1 - ratio)),
+      fuel: Math.round(latest.fuel_spend_minor / 100),
+      electricity: Math.round(latest.electricity_spend_minor / 100),
+      materials: Math.round(latest.materials_spend_minor / 100),
     }
-  })
+  }
+  if (a.targets) return a.targets
+  const totalRes = a.fuel + a.electricity + a.materials
+  const ratio = totalRes > 0 ? Math.min(0.8, (a.potentialSavings || 0) / totalRes) : 0
+  return {
+    fuel: Math.round(a.fuel * (1 - ratio)),
+    electricity: Math.round(a.electricity * (1 - ratio)),
+    materials: Math.round(a.materials * (1 - ratio)),
+  }
+}
+
+export default function Simulator() {
+  const { assessment: a, savedScenarios, saveScenario, notify } = useApp()
+  const [t, setT] = useState(() => initialTargets(a, savedScenarios))
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    setT(initialTargets(a, savedScenarios))
+  }, [a?.id, savedScenarios?.[0]?.id])
+
   if (!a) {
     return (
       <Page>
@@ -43,7 +60,17 @@ export default function Simulator() {
   const total = a.fuel + a.electricity + a.materials
   const applyEstimate = () => { const k = total ? Math.min(1, a.potentialSavings / total) : 0; setT({ fuel: Math.round(a.fuel * (1 - k)), electricity: Math.round(a.electricity * (1 - k)), materials: Math.round(a.materials * (1 - k)) }) }
   const proj = Array.from({ length: 12 }, (_, i) => ({ name: 'M' + (i + 1), Savings: Math.round(after.saved * (i + 1)) }))
-  const save = () => { saveScenario(t, `Saving ${money(after.saved)} a month, DSCR ${times(after.dscr)}`); notify('Scenario saved. Dashboard and readiness report updated.') }
+  const save = async () => {
+    setSaving(true)
+    try {
+      await saveScenario(t, `Saving ${money(after.saved)} a month, DSCR ${times(afterDscr)}`)
+      notify('Scenario saved to backend database.')
+    } catch (err) {
+      notify(extractApiError(err, 'Could not save scenario.'))
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <Page>
@@ -65,8 +92,34 @@ export default function Simulator() {
           <div className="flex flex-wrap gap-2">
             <button onClick={applyEstimate} className="btn btn-outline"><Wand2 size={15} />Use my estimate</button>
             <button onClick={() => setT({ fuel: a.fuel, electricity: a.electricity, materials: a.materials })} className="btn btn-outline"><RotateCcw size={15} />Reset</button>
-            <button onClick={save} className="btn btn-primary"><Save size={15} />Save scenario</button>
+            <button onClick={save} disabled={saving} className="btn btn-primary"><Save size={15} />{saving ? 'Saving...' : 'Save scenario'}</button>
           </div>
+          {savedScenarios && savedScenarios.length > 0 && (
+            <div className="mt-6 border-t border-slate-100 pt-4">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Saved Scenarios (Persisted)</h4>
+              <ul className="space-y-2">
+                {savedScenarios.slice(0, 5).map((sc) => (
+                  <li key={sc.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2 text-xs">
+                    <div>
+                      <p className="font-semibold text-slate-800">{money(sc.monthly_savings_minor / 100)}/mo saved · DSCR {times(sc.dscr_post != null ? Number(sc.dscr_post) : null)}</p>
+                      <p className="text-[11px] text-slate-500">{new Date(sc.created_at).toLocaleString()}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setT({
+                        fuel: Math.round(sc.fuel_spend_minor / 100),
+                        electricity: Math.round(sc.electricity_spend_minor / 100),
+                        materials: Math.round(sc.materials_spend_minor / 100),
+                      })}
+                      className="btn btn-outline px-2.5 py-1 text-xs"
+                    >
+                      Load
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Card>
         <div className="grid gap-5">
           <div className="grid grid-cols-2 gap-4">

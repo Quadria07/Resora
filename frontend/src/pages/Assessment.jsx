@@ -13,7 +13,15 @@ import { Card, Disclaimer, Field, Page, PageHeader } from '../components/ui'
 const SECTIONS = [
   ['Business information', Building2, [['name', 'Business name', 'text'], ['sector', 'Business sector', 'select'], ['country_iso3', 'Country', 'country'], ['currency_code', 'Currency (ISO)', 'text']]],
   ['Financial information', Banknote, [['revenue', 'Monthly revenue', 'number', 1, 1e8], ['expenses', 'Monthly operating expenses', 'number', 0, 1e8], ['existingDebt', 'Existing debts, total', 'number', 0, 1e9], ['debtRepayment', 'Monthly debt repayment', 'number', 0, 1e8], ['reserves', 'Cash reserves', 'number', 0, 1e9]]],
-  ['Sustainability', Leaf, [['fuel', 'Monthly fuel expenditure', 'number', 0, 1e8], ['electricity', 'Monthly electricity expenditure', 'number', 0, 1e8], ['materials', 'Monthly material waste expenditure', 'number', 0, 1e8], ['potentialSavings', 'Estimated monthly savings potential', 'number', 0, 1e8]]],
+  ['Sustainability', Leaf, [
+    ['fuel', 'Monthly fuel expenditure', 'number', 0, 1e8],
+    ['fuelInvestment', 'Fuel upgrade investment cost', 'number', 0, 1e9],
+    ['electricity', 'Monthly electricity expenditure', 'number', 0, 1e8],
+    ['electricityInvestment', 'Electricity upgrade investment cost', 'number', 0, 1e9],
+    ['materials', 'Monthly material waste expenditure', 'number', 0, 1e8],
+    ['materialsInvestment', 'Materials upgrade investment cost', 'number', 0, 1e9],
+    ['potentialSavings', 'Estimated monthly savings potential', 'number', 0, 1e8],
+  ]],
   ['Loan request', Landmark, [['loanAmount', 'Loan amount', 'number', 0, 1e9], ['term', 'Repayment term (months)', 'number', 3, 120], ['rate', 'Annual interest rate (%)', 'number', 0, 80]]],
 ]
 
@@ -41,8 +49,11 @@ const EMPTY_FORM = {
   debtRepayment: '0',
   reserves: '0',
   fuel: '0',
+  fuelInvestment: '0',
   electricity: '0',
+  electricityInvestment: '0',
   materials: '0',
+  materialsInvestment: '0',
   potentialSavings: '0',
   loanAmount: '0',
   term: '12',
@@ -92,6 +103,13 @@ export default function Assessment() {
     })
     if (!x.expenses && !x.fuel && !x.electricity && !x.materials && +d.fuel + +d.electricity + +d.materials > +d.expenses) x.expenses = 'Fuel, electricity and materials cannot add up to more than total expenses.'
     if (!x.potentialSavings && +d.potentialSavings > +d.fuel + +d.electricity + +d.materials) x.potentialSavings = 'Savings cannot exceed your fuel, electricity and materials spend.'
+    if (!x.fuelInvestment && +d.fuel > 0 && +d.fuelInvestment <= 0) x.fuelInvestment = 'Enter the upgrade investment cost (> 0) for fuel.'
+    if (!x.electricityInvestment && +d.electricity > 0 && +d.electricityInvestment <= 0) x.electricityInvestment = 'Enter the upgrade investment cost (> 0) for electricity.'
+    if (!x.materialsInvestment && +d.materials > 0 && +d.materialsInvestment <= 0) x.materialsInvestment = 'Enter the upgrade investment cost (> 0) for materials.'
+    const totalInv = (+d.fuel > 0 ? +d.fuelInvestment : 0) + (+d.electricity > 0 ? +d.electricityInvestment : 0) + (+d.materials > 0 ? +d.materialsInvestment : 0)
+    if (!x.loanAmount && (+d.fuel > 0 || +d.electricity > 0 || +d.materials > 0) && +d.loanAmount > totalInv) {
+      x.loanAmount = 'Loan amount cannot exceed total resource upgrade investment cost.'
+    }
     setErr(x)
     if (Object.keys(x).length) { notify('Fix the highlighted fields.'); return }
     setBusy(true)
@@ -141,7 +159,7 @@ export default function Assessment() {
           </Card>
         ))}
         <motion.div variants={{ hidden: { opacity: 0 }, show: { opacity: 1 } }} className="flex flex-wrap items-center gap-3">
-          <button disabled={busy} className="btn btn-primary px-7 py-3 text-base">{busy ? 'Analysing…' : 'Submit assessment'}</button>
+          <button disabled={busy} className="btn btn-primary px-7 py-3 text-base">{busy ? 'Analysing…' : (editId ? 'Save changes' : 'Submit assessment')}</button>
           {err.form && <p role="alert" className="text-sm font-semibold text-red-600">{err.form}</p>}
           <p className="text-sm text-slate-400">Your risk score, DSCR and readiness report update straight away.</p>
         </motion.div>

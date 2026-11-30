@@ -242,7 +242,11 @@ export default function Dashboard() {
             <ResponsiveContainer><RadialBarChart innerRadius="70%" outerRadius="100%" data={[{ v: displayScore }]} startAngle={210} endAngle={-30}><PolarAngleAxis type="number" domain={[0, 100]} tick={false} /><RadialBar dataKey="v" cornerRadius={20} background={{ fill: '#e2e8f0' }} fill={riskColor} animationDuration={1000} /></RadialBarChart></ResponsiveContainer>
             <div className="absolute inset-0 grid place-content-center text-center"><p className="text-4xl font-extrabold tabular-nums"><CountUp to={displayScore} /></p><Badge tone={displayScore >= 75 ? 'emerald' : displayScore >= 50 ? 'amber' : 'red'}>{a.backendDetail?.scorecard?.tier || before.level}</Badge></div>
           </div>
-          <div className="flex flex-wrap gap-2">{before.factors.map(([n, s]) => <Badge key={n} tone={levelTone[s]}>{n}: {s}</Badge>)}</div>
+          <div className="flex flex-wrap gap-2">
+            {a.backendDetail?.scorecard?.drivers
+              ? a.backendDetail.scorecard.drivers.map((drv) => <Badge key={drv} tone="emerald">{drv}</Badge>)
+              : before.factors.map(([n, s]) => <Badge key={n} tone={levelTone[s]}>{n}: {s}</Badge>)}
+          </div>
         </Card>
         <Card className="lg:col-span-2">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Projected resource savings: 12-month horizon ({origCcy})</h3><Badge tone="emerald">{cur(est)} / month · {cur(est * 12)} / year</Badge></div>

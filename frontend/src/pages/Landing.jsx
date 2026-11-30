@@ -35,7 +35,7 @@ export default function Landing() {
           <Logo />
           <nav className="hidden items-center gap-8 text-sm font-semibold text-slate-300 md:flex">{links.map(([h, l]) => <a key={h} href={h} className="transition hover:text-emerald-400">{l}</a>)}</nav>
           <div className="hidden items-center gap-3 md:flex">{cta}</div>
-          <button className="rounded-lg p-2 text-white md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X /> : <Menu />}</button>
+          <button className="rounded-lg p-2 text-white md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open}>{open ? <X /> : <Menu />}</button>
         </div>
         <AnimatePresence>
           {open && (

@@ -43,6 +43,7 @@ class Assessment(Base):
     monthly_opex_minor: Mapped[int] = mapped_column(BigInteger)
     existing_monthly_debt_service_minor: Mapped[int] = mapped_column(BigInteger)
     existing_total_debt_minor: Mapped[int] = mapped_column(BigInteger)
+    cash_reserves_minor: Mapped[int] = mapped_column(BigInteger, default=0)
     proposed_financing_amount_minor: Mapped[int] = mapped_column(BigInteger)
     annual_interest_rate_pct: Mapped[Decimal] = mapped_column(Numeric(8, 4))
     tenor_months: Mapped[int] = mapped_column(Integer)
@@ -69,6 +70,9 @@ class Assessment(Base):
         back_populates="assessment", cascade="all, delete-orphan"
     )
     decisions: Mapped[list["ReviewDecision"]] = relationship(
+        back_populates="assessment", cascade="all, delete-orphan"
+    )
+    saved_scenarios: Mapped[list["SavedScenario"]] = relationship(
         back_populates="assessment", cascade="all, delete-orphan"
     )
 
@@ -126,3 +130,25 @@ class AuditEvent(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, index=True
     )
+
+
+class SavedScenario(Base):
+    __tablename__ = "saved_scenarios"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    assessment_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("assessments.id"), index=True
+    )
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), index=True)
+    fuel_spend_minor: Mapped[int] = mapped_column(BigInteger)
+    electricity_spend_minor: Mapped[int] = mapped_column(BigInteger)
+    materials_spend_minor: Mapped[int] = mapped_column(BigInteger)
+    monthly_savings_minor: Mapped[int] = mapped_column(BigInteger)
+    annual_savings_minor: Mapped[int] = mapped_column(BigInteger)
+    dscr_post: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
+    note: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, index=True
+    )
+
+    assessment: Mapped["Assessment"] = relationship(back_populates="saved_scenarios")

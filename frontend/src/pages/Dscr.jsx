@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useApp } from '../context/AppContext'
@@ -25,6 +25,20 @@ export default function Dscr() {
         }
       : { cash: 0, existing: 0, loan: 0, term: 12, rate: 0, savings: 0 }
   )
+  useEffect(() => {
+    if (!a) return
+    const ev = compare(a)
+    setF({
+      cash: Math.round(ev.before.cashFlow),
+      existing: a.debtRepayment,
+      loan: a.loanAmount,
+      term: a.term,
+      rate: a.rate,
+      savings: a.backendDetail
+        ? Math.round(a.backendDetail.total_monthly_savings_minor / 100)
+        : Math.round(ev.after.saved || a.potentialSavings),
+    })
+  }, [a?.id, a?.backendDetail?.total_monthly_savings_minor])
   if (!a) {
     return (
       <Page>

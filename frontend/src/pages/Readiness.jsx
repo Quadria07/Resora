@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CheckCircle2, Printer, ClipboardCheck } from 'lucide-react'
+import { CheckCircle2, Printer, ClipboardCheck, Download } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { extractApiError } from '../lib/api'
 import { formatCurrency } from '../lib/currency'
-import { compare, readiness, recommendations, times } from '../lib/finance'
-import { Badge, Card, Disclaimer, Page, PageHeader, fadeUp, levelTone, stagger } from '../components/ui'
+import { compare, readiness, times } from '../lib/finance'
+import { Badge, Card, Disclaimer, Page, PageHeader, fadeUp, stagger } from '../components/ui'
 
 export default function Readiness() {
   const { assessment: a, user, recordDecision, notify, formatMoney, displayCurrency, fx } = useApp()
@@ -14,6 +14,7 @@ export default function Readiness() {
   const [rationale, setRationale] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [actionMsg, setActionMsg] = useState('')
 
   if (!a) {
     return (
@@ -36,7 +37,6 @@ export default function Readiness() {
 
   const { before, after } = compare(a)
   const r = readiness(after)
-  const recs = recommendations(a, before, after)
   const canReview = ['reviewer', 'admin'].includes(user.role) && Boolean(a.id)
   const detail = a.backendDetail
 
@@ -44,7 +44,10 @@ export default function Readiness() {
     ['Financial readiness', detail ? `${detail.scorecard.tier} (${detail.screening_score}/100)` : `${before.level} (${before.score}/100)`],
     ['DSCR (Baseline -> Post-Upgrade)', detail ? `${times(detail.dscr_baseline != null ? Number(detail.dscr_baseline) : null)} -> ${times(detail.dscr_post_base != null ? Number(detail.dscr_post_base) : null)}` : `${times(before.dscr)} -> ${times(after.dscr)}`],
     ['Monthly cash flow', fmtPair(before.cashFlow)],
+    ['Cash reserves', fmtPair(detail ? (detail.cash_reserves_minor ?? 0) / 100 : (a.reserves ?? 0))],
     ['Estimated monthly savings', detail ? fmtPair(detail.total_monthly_savings_minor / 100) : fmtPair(after.saved || a.potentialSavings)],
+    ['Total upgrade investment', fmtPair(detail ? detail.total_investment_cost_minor / 100 : 0)],
+    ['Simple payback period', detail?.simple_payback_months != null ? `${Number(detail.simple_payback_months).toFixed(1)} months` : 'n/a'],
     ['Loan requested', `${fmtPair(a.loanAmount)} over ${a.term} months at ${a.rate}%`],
     ['Estimated loan repayment', detail ? fmtPair(detail.proposed_monthly_debt_service_minor / 100) + ' / month' : fmtPair(before.loanPayment) + ' / month'],
   ]
@@ -68,19 +71,53 @@ export default function Readiness() {
     }
   }
 
+  const downloadReport = () => {
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Resora Readiness Report - ${esc(a.name)}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#0f172a}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #e2e8f0;padding:8px 6px;text-align:left;font-size:14px}th{color:#475569;font-size:12px;text-transform:uppercase}.note{background:#f8fafc;border:1px solid #e2e8f0;padding:10px 12px;border-radius:8px;font-size:12px;color:#475569;margin:12px 0}</style></head><body><h1>${esc(a.name)}</h1><p>${esc(a.sector)} · ${esc(a.country_iso3 || 'NGA')} · Currency: ${esc(origCcy)} · Status: <strong>${esc(detail?.status || r.label)}</strong></p><div class="note">This report is an assessment, not a bank lending decision. A lender will apply its own criteria.</div><table><tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</tbody></table>${detail?.scenarios ? `<h3>Sensitivity Scenarios</h3><table><thead><tr><th>Scenario</th><th>Assumptions</th><th>Monthly Savings</th><th>Post DSCR</th></tr></thead><tbody>${detail.scenarios.map((s) => `<tr><td>${esc(s.scenario_name)}</td><td>${esc(s.efficiency_realization_pct)}% savings, +${esc(s.opex_stress_pct)}% OpEx</td><td>${esc(cur(s.total_monthly_savings_minor / 100))}</td><td>${esc(times(s.dscr_post != null ? Number(s.dscr_post) : null))}</td></tr>`).join('')}</tbody></table>` : ''}<h3>Scorecard Drivers</h3><ul>${(detail?.scorecard?.drivers || []).map((d) => `<li>${esc(d)}</li>`).join('')}</ul></body></html>`
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `resora-readiness-${String(a.name || 'report').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    setActionMsg('Report downloaded. If your in-app browser blocked the file, open this link in Chrome or Safari.')
+    notify('Readiness report downloaded.')
+  }
+
   return (
     <Page>
       <PageHeader
         title="Financing readiness report"
         subtitle="A transparent summary of resource savings, DSCR scenarios, and review status."
       >
-        <div className="no-print flex gap-2">
-          <button onClick={() => window.print()} className="btn btn-ghost">
+        <div className="no-print flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setActionMsg('Opening print dialog. If your in-app browser blocks printing, tap Download or open in Chrome/Safari.')
+              notify('Opening print dialog...')
+              setTimeout(() => window.print(), 80)
+            }}
+            className="btn btn-ghost"
+          >
             <Printer size={16} />
             Print
           </button>
+          <button type="button" onClick={downloadReport} className="btn btn-outline bg-white/95 text-slate-900 hover:bg-white">
+            <Download size={16} />
+            Download
+          </button>
         </div>
       </PageHeader>
+      {actionMsg && (
+        <p role="status" className="no-print mb-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+          {actionMsg}
+        </p>
+      )}
 
       <Disclaimer>
         This report is an assessment, not a bank lending decision. A lender will apply its own criteria.
@@ -140,13 +177,11 @@ export default function Readiness() {
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {before.factors.map(([n, s]) => (
-            <Badge key={n} tone={levelTone[s]}>
-              {n}: {s}
-            </Badge>
-          ))}
-        </div>
+        {detail?.scorecard?.method && (
+          <p className="mt-4 text-xs font-medium text-slate-500">
+            Methodology: {detail.scorecard.method}
+          </p>
+        )}
       </Card>
 
       {canReview && (
@@ -176,15 +211,18 @@ export default function Readiness() {
       )}
 
       <Card>
-        <h3 className="mb-3 font-extrabold">Actionable Recommendations</h3>
+        <h3 className="mb-3 font-extrabold">Scorecard Drivers &amp; Assessment Notes</h3>
         <motion.ul variants={stagger(0.08)} initial="hidden" animate="show" className="space-y-2.5">
-          {recs.map((rec) => (
-            <motion.li key={rec} variants={fadeUp} className="flex items-start gap-2.5 text-sm text-slate-700">
+          {(detail?.scorecard?.drivers || []).map((drv) => (
+            <motion.li key={drv} variants={fadeUp} className="flex items-start gap-2.5 text-sm text-slate-700">
               <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-              <span>{rec}</span>
+              <span>{drv}</span>
             </motion.li>
           ))}
         </motion.ul>
+        {detail?.scorecard?.disclaimer && (
+          <p className="mt-4 text-xs text-slate-500">{detail.scorecard.disclaimer}</p>
+        )}
       </Card>
     </Page>
   )

@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const base = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const base = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '')
 const TOKEN_KEY = 'resora_access_token'
 
 export const http = axios.create({
@@ -100,6 +100,19 @@ export const apiClient = {
     )
     return data
   },
+  listSavedScenarios: async (id) => {
+    const { data } = await http.get(
+      `/api/v1/assessments/${encodeURIComponent(id)}/scenarios`
+    )
+    return data
+  },
+  saveScenario: async (id, payload) => {
+    const { data } = await http.post(
+      `/api/v1/assessments/${encodeURIComponent(id)}/scenarios`,
+      payload
+    )
+    return data
+  },
   getCountryBenchmarks: async (iso3) => {
     const { data } = await http.get(
       `/api/v1/benchmarks/countries/${encodeURIComponent(iso3)}`
@@ -137,7 +150,11 @@ export function toBackendAssessmentPayload(form) {
     totalResourceSpend > 0 && desiredSavingsMinor > 0
       ? (desiredSavingsMinor / totalResourceSpend) * 100
       : 30
-  const gainPct = Math.min(80, Math.max(5, Number(rawGainPct.toFixed(2))))
+  const gainPct = Math.min(80, Math.max(5, Number(rawGainPct.toFixed(4))))
+
+  const fuelInv = toMinor(form.fuelInvestment)
+  const elecInv = toMinor(form.electricityInvestment)
+  const matInv = toMinor(form.materialsInvestment)
 
   const resourceItems = []
   if (fuelSpend > 0) {
@@ -147,7 +164,7 @@ export function toBackendAssessmentPayload(form) {
       current_monthly_units: String(Math.max(1, Math.round(Number(form.fuel) || 1))),
       current_monthly_spend_minor: fuelSpend,
       proposed_efficiency_gain_pct: String(gainPct),
-      investment_cost_minor: Math.max(loanMinor, fuelSpend, 100),
+      investment_cost_minor: fuelInv > 0 ? fuelInv : Math.max(100, fuelSpend),
     })
   }
   if (elecSpend > 0) {
@@ -157,7 +174,7 @@ export function toBackendAssessmentPayload(form) {
       current_monthly_units: String(Math.max(1, Math.round(Number(form.electricity) || 1))),
       current_monthly_spend_minor: elecSpend,
       proposed_efficiency_gain_pct: String(gainPct),
-      investment_cost_minor: Math.max(Math.round(loanMinor * 0.5), elecSpend, 100),
+      investment_cost_minor: elecInv > 0 ? elecInv : Math.max(100, elecSpend),
     })
   }
   if (matSpend > 0) {
@@ -167,17 +184,18 @@ export function toBackendAssessmentPayload(form) {
       current_monthly_units: String(Math.max(1, Math.round(Number(form.materials) || 1))),
       current_monthly_spend_minor: matSpend,
       proposed_efficiency_gain_pct: String(gainPct),
-      investment_cost_minor: Math.max(Math.round(loanMinor * 0.5), matSpend, 100),
+      investment_cost_minor: matInv > 0 ? matInv : Math.max(100, matSpend),
     })
   }
   if (resourceItems.length === 0) {
+    const fallbackInv = fuelInv + elecInv + matInv
     resourceItems.push({
       resource_type: 'electricity',
       unit_label: 'kWh/month',
       current_monthly_units: '100',
       current_monthly_spend_minor: Math.max(100, toMinor(form.expenses) || 10000),
       proposed_efficiency_gain_pct: String(gainPct),
-      investment_cost_minor: Math.max(loanMinor, 10000),
+      investment_cost_minor: fallbackInv > 0 ? fallbackInv : Math.max(loanMinor, 10000),
     })
   }
 
@@ -190,6 +208,7 @@ export function toBackendAssessmentPayload(form) {
     monthly_opex_minor: toMinor(form.expenses),
     existing_monthly_debt_service_minor: toMinor(form.debtRepayment),
     existing_total_debt_minor: toMinor(form.existingDebt),
+    cash_reserves_minor: toMinor(form.reserves),
     proposed_financing_amount_minor: loanMinor,
     annual_interest_rate_pct: String(Number(form.rate || 0)),
     tenor_months: Math.min(120, Math.max(3, Math.round(Number(form.term || 12)))),
@@ -206,9 +225,17 @@ export function fromBackendAssessment(detail) {
       .filter((ri) => ri.resource_type === t)
       .reduce((acc, ri) => acc + ri.current_monthly_spend_minor / 100, 0)
 
+  const invByType = (t) =>
+    detail.resource_items
+      .filter((ri) => ri.resource_type === t)
+      .reduce((acc, ri) => acc + ri.investment_cost_minor / 100, 0)
+
   const fuel = byType('diesel')
   const electricity = byType('electricity')
   const materials = byType('materials') + byType('water')
+  const fuelInvestment = invByType('diesel')
+  const electricityInvestment = invByType('electricity')
+  const materialsInvestment = invByType('materials') + invByType('water')
 
   return {
     id: detail.id,
@@ -223,10 +250,13 @@ export function fromBackendAssessment(detail) {
     expenses: detail.monthly_opex_minor / 100,
     existingDebt: detail.existing_total_debt_minor / 100,
     debtRepayment: detail.existing_monthly_debt_service_minor / 100,
-    reserves: Math.round((detail.monthly_revenue_minor - detail.monthly_opex_minor) / 100) * 2,
+    reserves: (detail.cash_reserves_minor ?? 0) / 100,
     fuel,
     electricity,
     materials,
+    fuelInvestment,
+    electricityInvestment,
+    materialsInvestment,
     potentialSavings: detail.total_monthly_savings_minor / 100,
     loanAmount: detail.proposed_financing_amount_minor / 100,
     term: detail.tenor_months,

@@ -38,6 +38,7 @@ export function AppProvider({ children }) {
   const [user, setUser] = useState(() => (getToken() ? loadStoredUser() : null))
   const [assessments, setAssessments] = useState([])
   const [assessment, setAssessment] = useState(null)
+  const [savedScenarios, setSavedScenarios] = useState([])
   const [audit, setAudit] = useState([])
   const [benchmarks, setBenchmarks] = useState(null)
   const [mlInsights, setMlInsights] = useState(null)
@@ -107,6 +108,14 @@ export function AppProvider({ children }) {
     } catch {
       // contextual data is optional
     }
+    if (assessmentId) {
+      try {
+        const scenarios = await apiClient.listSavedScenarios(assessmentId)
+        setSavedScenarios(scenarios)
+      } catch {
+        setSavedScenarios([])
+      }
+    }
     if (assessmentId && (role === 'reviewer' || role === 'admin')) {
       try {
         const events = await apiClient.getAuditLog(assessmentId)
@@ -122,6 +131,7 @@ export function AppProvider({ children }) {
     localStorage.removeItem(USER_KEY)
     setUser(null)
     setAssessments([])
+    setSavedScenarios([])
     setAudit([])
     setAssessment(null)
   }, [])
@@ -216,9 +226,18 @@ export function AppProvider({ children }) {
     return res
   }
 
-  const saveScenario = (targets, detail) => {
+  const saveScenario = async (targets, detail) => {
+    if (!assessment?.id) return null
+    const toMinor = (v) => Math.max(0, Math.round(Number(v || 0) * 100))
+    const saved = await apiClient.saveScenario(assessment.id, {
+      fuel_spend_minor: toMinor(targets.fuel),
+      electricity_spend_minor: toMinor(targets.electricity),
+      materials_spend_minor: toMinor(targets.materials),
+      note: detail || '',
+    })
+    setSavedScenarios((prev) => [saved, ...prev])
     setAssessment((prev) => (prev ? { ...prev, targets } : prev))
-    if (detail) notify(detail)
+    return saved
   }
 
   const formatMoney = useCallback(
@@ -250,6 +269,7 @@ export function AppProvider({ children }) {
         user,
         assessments,
         assessment,
+        savedScenarios,
         audit,
         benchmarks,
         mlInsights,

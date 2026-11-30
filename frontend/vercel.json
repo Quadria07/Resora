@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://pale-pets-building-enlargement.trycloudflare.com/api/:path*"
+    },
+    {
+      "source": "/healthz",
+      "destination": "https://pale-pets-building-enlargement.trycloudflare.com/healthz"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+

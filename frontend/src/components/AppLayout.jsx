@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LayoutDashboard, ClipboardList, Activity, Leaf, Calculator, BadgeCheck, ScrollText, LogOut, Menu, X, Globe } from 'lucide-react'
@@ -60,6 +60,9 @@ export default function AppLayout() {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   const nav = useNavigate()
+  useEffect(() => {
+    setOpen(false)
+  }, [loc.pathname])
   const out = () => { logout(); nav('/') }
   const Profile = () => (
     <div className="border-t border-white/10 pt-4">
@@ -84,25 +87,23 @@ export default function AppLayout() {
         <Logo to="/app" />
         <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-lg p-2 text-white hover:bg-white/10"><Menu /></button>
       </header>
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />
-            <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }} className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-1 bg-navy-950 p-5 lg:hidden">
-              <div className="mb-5 flex items-center justify-between"><Logo to="/app" /><button onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-2 text-white hover:bg-white/10"><X /></button></div>
-              <nav aria-label="Main" className="flex flex-1 flex-col gap-1"><NavList user={user} onGo={() => setOpen(false)} /></nav>
-              <Profile />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div onClick={() => setOpen(false)} className="fixed inset-0 bg-black/60" />
+          <aside className="fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-1 bg-navy-950 p-5 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between"><Logo to="/app" /><button onClick={() => setOpen(false)} aria-label="Close menu" className="rounded-lg p-2 text-white hover:bg-white/10"><X /></button></div>
+            <nav aria-label="Main" className="flex flex-1 flex-col gap-1"><NavList user={user} onGo={() => setOpen(false)} /></nav>
+            <Profile />
+          </aside>
+        </div>
+      )}
 
       <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10">
         <motion.div key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}><Outlet /></motion.div>
       </main>
 
       <AnimatePresence>
-        {toast && <motion.div role="status" initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-navy-950 shadow-xl">{toast}</motion.div>}
+        {toast && <motion.div key="app-toast" role="status" initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} className="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-bold text-navy-950 shadow-xl">{toast}</motion.div>}
       </AnimatePresence>
     </div>
   )

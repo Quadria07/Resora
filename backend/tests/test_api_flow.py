@@ -285,3 +285,118 @@ def test_registration_idor_protection_and_update(client: TestClient) -> None:
         headers={"Authorization": f"Bearer {token1}"},
     )
     assert locked_put.status_code == 409
+
+
+def test_cash_reserves_investment_costs_and_saved_scenarios(client: TestClient) -> None:
+    token1 = _login(client, "applicant@resora.demo", "ResoraDemo123!")
+    rev_token = _login(client, "reviewer@resora.demo", "ResoraReview123!")
+
+    # Register second applicant for IDOR test on scenarios
+    reg_resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "scenario.other@resora.demo",
+            "password": "StrongPassword123!",
+            "full_name": "Other User",
+        },
+    )
+    assert reg_resp.status_code == 201
+    token2 = reg_resp.json()["access_token"]
+
+    payload = {
+        "business_name": "Lagos Solar Mill",
+        "sector": "Manufacturing",
+        "country_iso3": "NGA",
+        "currency_code": "NGN",
+        "monthly_revenue_minor": 4000000,
+        "monthly_opex_minor": 2600000,
+        "existing_monthly_debt_service_minor": 200000,
+        "existing_total_debt_minor": 1200000,
+        "cash_reserves_minor": 3500000,
+        "proposed_financing_amount_minor": 800000,
+        "annual_interest_rate_pct": "18.0",
+        "tenor_months": 12,
+        "resource_items": [
+            {
+                "resource_type": "diesel",
+                "unit_label": "liters/month",
+                "current_monthly_units": "500",
+                "current_monthly_spend_minor": 600000,
+                "proposed_efficiency_gain_pct": "50",
+                "investment_cost_minor": 1100000,
+            },
+            {
+                "resource_type": "electricity",
+                "unit_label": "kWh/month",
+                "current_monthly_units": "800",
+                "current_monthly_spend_minor": 400000,
+                "proposed_efficiency_gain_pct": "25",
+                "investment_cost_minor": 450000,
+            },
+        ],
+    }
+    created = client.post(
+        "/api/v1/assessments",
+        json=payload,
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert created.status_code == 201
+    data = created.json()
+    aid = data["id"]
+    assert data["cash_reserves_minor"] == 3500000
+    assert data["total_investment_cost_minor"] == 1550000
+    assert {ri["resource_type"]: ri["investment_cost_minor"] for ri in data["resource_items"]} == {
+        "diesel": 1100000,
+        "electricity": 450000,
+    }
+
+    # Save a simulator scenario
+    sc_resp = client.post(
+        f"/api/v1/assessments/{aid}/scenarios",
+        json={
+            "fuel_spend_minor": 250000,
+            "electricity_spend_minor": 300000,
+            "materials_spend_minor": 0,
+            "note": "Solar + inverter target",
+        },
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert sc_resp.status_code == 201
+    sc = sc_resp.json()
+    assert sc["monthly_savings_minor"] == 450000
+    assert sc["annual_savings_minor"] == 5400000
+    assert sc["dscr_post"] is not None
+
+    # Owner and reviewer can list saved scenarios; another applicant gets 404; reviewer cannot create
+    list1 = client.get(
+        f"/api/v1/assessments/{aid}/scenarios",
+        headers={"Authorization": f"Bearer {token1}"},
+    )
+    assert list1.status_code == 200
+    assert len(list1.json()) == 1
+    assert list1.json()[0]["id"] == sc["id"]
+
+    list_rev = client.get(
+        f"/api/v1/assessments/{aid}/scenarios",
+        headers={"Authorization": f"Bearer {rev_token}"},
+    )
+    assert list_rev.status_code == 200
+    assert len(list_rev.json()) == 1
+
+    list2 = client.get(
+        f"/api/v1/assessments/{aid}/scenarios",
+        headers={"Authorization": f"Bearer {token2}"},
+    )
+    assert list2.status_code == 404
+
+    rev_post = client.post(
+        f"/api/v1/assessments/{aid}/scenarios",
+        json={
+            "fuel_spend_minor": 250000,
+            "electricity_spend_minor": 300000,
+            "materials_spend_minor": 0,
+            "note": "Blocked for reviewer",
+        },
+        headers={"Authorization": f"Bearer {rev_token}"},
+    )
+    assert rev_post.status_code == 403
